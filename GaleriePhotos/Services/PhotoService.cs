@@ -463,9 +463,10 @@ namespace GaleriePhotos.Services
             {
                 using var image = SkiaImage.DecodeFile(imagePath.Path, autoOrient: false);
                 using var thumbnail = SkiaImage.DecodeFile(thumbnailFileName.Path, autoOrient: false);
+                var exifSegment = JpegExif.ExtractExifSegment(await File.ReadAllBytesAsync(imagePath.Path));
                 using var rotatedImage = SkiaImage.Rotate(image, angle);
                 using var rotatedThumbnail = SkiaImage.Rotate(thumbnail, angle);
-                SkiaImage.Save(rotatedImage, imagePath.Path);
+                SkiaImage.Save(rotatedImage, imagePath.Path, exifSegment);
                 SkiaImage.Save(rotatedThumbnail, thumbnailFileName.Path);
                 await imagePath.SaveChanges();
                 await thumbnailFileName.SaveChanges();

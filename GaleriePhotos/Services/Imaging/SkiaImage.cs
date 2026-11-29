@@ -80,8 +80,11 @@ public static class SkiaImage
         return Transform(source, new SKMatrix(scale, 0, tx, 0, scale, ty, 0, 0, 1), size, size);
     }
 
-    /// <summary>Enregistre le bitmap; le format est choisi selon l'extension (PNG, WebP, sinon JPEG).</summary>
-    public static void Save(SKBitmap bitmap, string path)
+    /// <summary>
+    /// Enregistre le bitmap; le format est choisi selon l'extension (PNG, WebP, sinon JPEG).
+    /// Pour un JPEG, <paramref name="exifSegment"/> (segment APP1 complet) est réinséré dans le fichier.
+    /// </summary>
+    public static void Save(SKBitmap bitmap, string path, byte[]? exifSegment = null)
     {
         var (format, quality) = Path.GetExtension(path).ToLowerInvariant() switch
         {
@@ -93,7 +96,14 @@ public static class SkiaImage
         using var image = SKImage.FromBitmap(bitmap);
         using var data = image.Encode(format, quality);
         using var stream = File.Create(path);
-        data.SaveTo(stream);
+        if (format == SKEncodedImageFormat.Jpeg && exifSegment != null)
+        {
+            stream.Write(JpegExif.InsertExifSegment(data.ToArray(), exifSegment));
+        }
+        else
+        {
+            data.SaveTo(stream);
+        }
     }
 
     /// <summary>Dessine <paramref name="source"/> transformé par <paramref name="matrix"/> dans une image de taille donnée.</summary>
