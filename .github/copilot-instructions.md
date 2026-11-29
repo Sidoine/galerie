@@ -16,7 +16,7 @@ Galerie Photos is a video/photo gallery application that serves media files from
 - **Framework**: ASP.NET Core 10.0 with Entity Framework Core
 - **Database**: PostgreSQL via Npgsql provider
 - **Authentication**: ASP.NET Core Identity
-- **Image Processing**: SixLabors.ImageSharp for image manipulation
+- **Image Processing**: SkiaSharp for image manipulation, MetadataExtractor for EXIF
 - **Video Processing**: Xabe.FFmpeg for video thumbnails and processing
 - **API**: RESTful controllers for Directory, Photo, and User management
 
@@ -194,7 +194,7 @@ The TypeScript services are auto-generated from C# controllers and should not be
 
 - Use `PhotoService` for image operations (thumbnails, rotation, EXIF data)
 - FFmpeg integration handles video thumbnail generation
-- Images are processed with ImageSharp for resizing and format conversion
+- Images are processed with SkiaSharp for resizing and format conversion
 
 ## Configuration
 
