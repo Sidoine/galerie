@@ -2,17 +2,13 @@ using GaleriePhotos.Data;
 using GaleriePhotos.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
-using FaceAiSharp;
-using FaceAiSharp.Extensions;
+using GaleriePhotos.Services.Imaging;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Pgvector;
-using SixLabors.ImageSharp.Processing;
 using Pgvector.EntityFrameworkCore;
 
 namespace GaleriePhotos.Services
@@ -22,8 +18,8 @@ namespace GaleriePhotos.Services
         private readonly ApplicationDbContext applicationDbContext;
         private readonly ILogger<FaceDetectionService> logger;
         private readonly DataService dataService;
-        private static readonly IFaceDetector faceDetector = FaceAiSharpBundleFactory.CreateFaceDetectorWithLandmarks();
-        private static readonly IFaceEmbeddingsGenerator faceEmbeddingsGenerator = FaceAiSharpBundleFactory.CreateFaceEmbeddingsGenerator();
+        private static readonly ScrfdFaceDetector faceDetector = new(Path.Combine(AppContext.BaseDirectory, "onnx", "scrfd_2.5g_kps.onnx"));
+        private static readonly ArcFaceEmbedder faceEmbedder = new(Path.Combine(AppContext.BaseDirectory, "onnx", "arcfaceresnet100-11-int8.onnx"));
 
         private readonly PhotoService photoService;
 
@@ -99,19 +95,16 @@ namespace GaleriePhotos.Services
                 }
 
                 // Load the image
-                using var image = await Image.LoadAsync<Rgb24>(fileStream);
-                image.Mutate(x => x.AutoOrient());
+                using var image = SkiaImage.Decode(fileStream, autoOrient: true);
 
                 logger.LogInformation("Face detection processing photo {PhotoId}", photo.Id);
 
                 // Placeholder - in actual implementation, this would detect faces and create Face entities
-                var detectedFaces = faceDetector.DetectFaces(image);
+                var detectedFaces = faceDetector.Detect(image);
                 foreach (var detectedFace in detectedFaces)
                 {
-                    if (detectedFace.Landmarks == null) continue;
-                    var faceImage = image.Clone();
-                    faceEmbeddingsGenerator.AlignFaceUsingLandmarks(faceImage, detectedFace.Landmarks);
-                    var embedding = faceEmbeddingsGenerator.GenerateEmbedding(faceImage);
+                    using var alignedFace = faceEmbedder.AlignFace(image, detectedFace.Landmarks);
+                    var embedding = faceEmbedder.GenerateEmbedding(alignedFace);
                     if (embedding != null)
                     {
                         var face = new Face
@@ -119,8 +112,8 @@ namespace GaleriePhotos.Services
                             PhotoId = photo.Id,
                             Photo = photo,
                             Embedding = new Vector(embedding),
-                            X = detectedFace.Box.X,
-                            Y = detectedFace.Box.Y,
+                            X = detectedFace.Box.Left,
+                            Y = detectedFace.Box.Top,
                             Width = detectedFace.Box.Width,
                             Height = detectedFace.Box.Height,
                             CreatedAt = DateTime.UtcNow
