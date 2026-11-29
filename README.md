@@ -66,8 +66,8 @@ Galerie Photos is designed to help individuals and organizations organize, manag
 - **Backend**: .NET 10 ASP.NET Core Web API
 - **Frontend**: React Native with Expo framework
 - **Database**: PostgreSQL with Entity Framework Core
-- **AI/ML**: FaceAiSharp for face detection and recognition
-- **Image Processing**: SixLabors.ImageSharp for image manipulation
+- **AI/ML**: ONNX Runtime with SCRFD (détection) et ArcFace (reconnaissance), pipeline reproduit depuis FaceAiSharp
+- **Image Processing**: SkiaSharp pour la manipulation d'images, MetadataExtractor pour l'EXIF
 - **Video Processing**: Xabe.FFmpeg for video thumbnails and processing
 - **State Management**: MobX for reactive state management
 - **Authentication**: ASP.NET Core Identity with JWT tokens
