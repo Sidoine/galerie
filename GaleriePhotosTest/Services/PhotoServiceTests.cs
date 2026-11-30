@@ -10,8 +10,8 @@ using GaleriePhotos.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
+using GaleriePhotos.Services.Imaging;
+using SkiaSharp;
 using Xunit;
 
 namespace GaleriePhotosTest.Services
@@ -93,9 +93,9 @@ namespace GaleriePhotosTest.Services
         {
             var fileName = "image1.jpg";
             var filePath = System.IO.Path.Combine(_tempOriginals, fileName);
-            using (var img = new Image<Rgba32>(10, 5))
+            using (var bitmap = new SKBitmap(10, 5))
             {
-                await img.SaveAsJpegAsync(filePath);
+                SkiaImage.Save(bitmap, filePath);
             }
             var creation = new DateTime(2020, 1, 2, 3, 4, 5, DateTimeKind.Utc);
             File.SetCreationTimeUtc(filePath, creation);

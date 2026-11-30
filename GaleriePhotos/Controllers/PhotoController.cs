@@ -5,8 +5,6 @@ using GaleriePhotos;
 using GaleriePhotos.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Processing;
 using System.Linq;
 using GaleriePhotos.ViewModels;
 using System.Threading.Tasks;
