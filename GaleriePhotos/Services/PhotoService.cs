@@ -3,8 +3,8 @@ using GaleriePhotos.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Processing;
+using GaleriePhotos.Services.Imaging;
+using SkiaSharp;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -150,9 +150,9 @@ namespace GaleriePhotos.Services
                         }
                         else
                         {
-                            using var image = await Image.LoadAsync(imagePath.Path);
-                            image.Mutate(x => x.Resize(new ResizeOptions { Mode = ResizeMode.Min, Size = new Size { Width = 400, Height = 400 } }));
-                            image.Save(thumbnailPath.Path);
+                            using var image = SkiaImage.DecodeFile(imagePath.Path, autoOrient: false);
+                            using var thumbnail = SkiaImage.ResizeMin(image, 400);
+                            SkiaImage.Save(thumbnail, thumbnailPath.Path);
                         }
                         await thumbnailPath.SaveChanges();
                     }
@@ -203,31 +203,11 @@ namespace GaleriePhotos.Services
                     {
                         using var fileStream = await dataProvider.OpenFileRead(photo);
                         if (fileStream == null) continue;
-                        try
-                        {
-                            var image = Image.Identify(fileStream);
-                            if (image.Metadata.ExifProfile != null)
-                            {
-                                var dateTimeValue = image.Metadata.ExifProfile.Values.FirstOrDefault(x => x.Tag == SixLabors.ImageSharp.Metadata.Profiles.Exif.ExifTag.DateTime);
-                                if (dateTimeValue != null)
-                                {
-                                    if (DateTime.TryParseExact((string)dateTimeValue.GetValue()!, "yyyy:MM:dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
-                                    {
-                                        photo.DateTime = DateTime.SpecifyKind(date, DateTimeKind.Utc);
-                                    }
-                                }
-
-                                var latitudeValue = image.Metadata.ExifProfile.Values.FirstOrDefault(x => x.Tag == SixLabors.ImageSharp.Metadata.Profiles.Exif.ExifTag.GPSLatitude);
-                                var latitudeRef = image.Metadata.ExifProfile.Values.FirstOrDefault(x => x.Tag == SixLabors.ImageSharp.Metadata.Profiles.Exif.ExifTag.GPSLatitudeRef);
-                                if (latitudeValue != null && latitudeRef != null) photo.Latitude = Convert((string)latitudeRef.GetValue()!, (Rational[])latitudeValue.GetValue()!);
-                                var longitudeValue = image.Metadata.ExifProfile.Values.FirstOrDefault(x => x.Tag == SixLabors.ImageSharp.Metadata.Profiles.Exif.ExifTag.GPSLongitude);
-                                var longitudeRef = image.Metadata.ExifProfile.Values.FirstOrDefault(x => x.Tag == SixLabors.ImageSharp.Metadata.Profiles.Exif.ExifTag.GPSLongitudeRef);
-                                if (longitudeValue != null && longitudeRef != null) photo.Longitude = Convert((string)longitudeRef.GetValue()!, (Rational[])longitudeValue.GetValue()!);
-                                var camera = image.Metadata.ExifProfile.Values.FirstOrDefault(x => x.Tag == SixLabors.ImageSharp.Metadata.Profiles.Exif.ExifTag.Model);
-                                if (camera != null) photo.Camera = (string)camera.GetValue()!;
-                            }
-                        }
-                        catch { }
+                        var exif = PhotoExifReader.Read(fileStream);
+                        if (exif.DateTaken.HasValue) photo.DateTime = exif.DateTaken.Value;
+                        if (exif.Latitude.HasValue) photo.Latitude = exif.Latitude.Value;
+                        if (exif.Longitude.HasValue) photo.Longitude = exif.Longitude.Value;
+                        if (exif.Camera != null) photo.Camera = exif.Camera;
                     }
 
                     if (photo.DateTime == default)
@@ -437,22 +417,6 @@ namespace GaleriePhotos.Services
             return (await GetSubDirectoryPaths(photoDirectory)).Length;
         }
 
-        private static double Convert(string reference, Rational[] values)
-        {
-            double v = 0;
-            double ratio = 1;
-            for (var i = 0; i < values.Length; i++)
-            {
-                v += values[i].Numerator * ratio / values[i].Denominator;
-                ratio /= 60;
-            }
-            if (reference.ToUpperInvariant() == "S" || reference.ToUpperInvariant() == "W")
-            {
-                v = -v;
-            }
-            return v;
-        }
-
         /// <summary>
         /// Calcule le rectangle (avec marge) contenant le visage, limité aux bornes de l'image.
         /// </summary>
@@ -460,7 +424,7 @@ namespace GaleriePhotos.Services
         /// <param name="imageWidth">Largeur de l'image.</param>
         /// <param name="imageHeight">Hauteur de l'image.</param>
         /// <param name="padding">Marge relative (0.2 = 20%).</param>
-        private static Rectangle CalculateFaceRectangle(Face face, int imageWidth, int imageHeight, float padding = 0.2f)
+        private static SKRectI CalculateFaceRectangle(Face face, int imageWidth, int imageHeight, float padding = 0.2f)
         {
             var paddedWidth = face.Width * (1 + padding * 2);
             var paddedHeight = face.Height * (1 + padding * 2);
@@ -471,7 +435,7 @@ namespace GaleriePhotos.Services
             paddedWidth = Math.Min(paddedWidth, imageWidth - paddedX);
             paddedHeight = Math.Min(paddedHeight, imageHeight - paddedY);
 
-            return new Rectangle((int)paddedX, (int)paddedY, (int)paddedWidth, (int)paddedHeight);
+            return SKRectI.Create((int)paddedX, (int)paddedY, (int)paddedWidth, (int)paddedHeight);
         }
 
         /// <summary>
@@ -497,25 +461,13 @@ namespace GaleriePhotos.Services
 
             try
             {
-                using var image = await Image.LoadAsync(imagePath.Path);
-                using var thumbnail = await Image.LoadAsync(thumbnailFileName.Path);
-                switch (angle)
-                {
-                    case 90:
-                        image.Mutate(x => x.Rotate(RotateMode.Rotate90));
-                        thumbnail.Mutate(x => x.Rotate(RotateMode.Rotate90));
-                        break;
-                    case 180:
-                        image.Mutate(x => x.Rotate(RotateMode.Rotate180));
-                        thumbnail.Mutate(x => x.Rotate(RotateMode.Rotate180));
-                        break;
-                    case 270:
-                        image.Mutate(x => x.Rotate(RotateMode.Rotate270));
-                        thumbnail.Mutate(x => x.Rotate(RotateMode.Rotate270));
-                        break;
-                }
-                await image.SaveAsync(imagePath.Path);
-                await thumbnail.SaveAsync(thumbnailFileName.Path);
+                using var image = SkiaImage.DecodeFile(imagePath.Path, autoOrient: false);
+                using var thumbnail = SkiaImage.DecodeFile(thumbnailFileName.Path, autoOrient: false);
+                var exifSegment = JpegExif.ExtractExifSegment(await File.ReadAllBytesAsync(imagePath.Path));
+                using var rotatedImage = SkiaImage.Rotate(image, angle);
+                using var rotatedThumbnail = SkiaImage.Rotate(thumbnail, angle);
+                SkiaImage.Save(rotatedImage, imagePath.Path, exifSegment);
+                SkiaImage.Save(rotatedThumbnail, thumbnailFileName.Path);
                 await imagePath.SaveChanges();
                 await thumbnailFileName.SaveChanges();
                 return true;
@@ -543,20 +495,14 @@ namespace GaleriePhotos.Services
 
                 try
                 {
-                    using var image = await Image.LoadAsync(imagePath.Path);
-                    image.Mutate(x => x.AutoOrient());
+                    using var image = SkiaImage.DecodeFile(imagePath.Path, autoOrient: true);
                     var faceRect = CalculateFaceRectangle(face, image.Width, image.Height);
-                    using var faceImage = image.Clone(ctx => ctx.Crop(faceRect));
 
                     // Resize to a standard thumbnail size (square for round portraits)
                     var thumbnailSize = 150;
-                    faceImage.Mutate(x => x.Resize(new ResizeOptions
-                    {
-                        Mode = ResizeMode.Crop,
-                        Size = new Size(thumbnailSize, thumbnailSize)
-                    }));
+                    using var faceImage = SkiaImage.CropCover(image, faceRect, thumbnailSize);
 
-                    faceImage.Save(faceThumbnailPath.Path);
+                    SkiaImage.Save(faceImage, faceThumbnailPath.Path);
                     await faceThumbnailPath.SaveChanges();
                 }
                 catch (Exception ex)
@@ -576,7 +522,7 @@ namespace GaleriePhotos.Services
         /// <param name="face">Le visage dont on veut la miniature.</param>
         /// <param name="baseImage">L'image complète contenant le visage (doit correspondre à face.Photo). Ne sera pas disposée par cette méthode.</param>
         /// <returns>Un flux en lecture de la miniature, ou null en cas d'erreur.</returns>
-        public async Task<Stream?> GetFaceThumbnail(Face face, Image baseImage)
+        public async Task<Stream?> GetFaceThumbnail(Face face, SKBitmap baseImage)
         {
             var photo = face.Photo;
             var dataProvider = dataService.GetDataProvider(photo.Directory.Gallery);
@@ -587,16 +533,10 @@ namespace GaleriePhotos.Services
                 try
                 {
                     var faceRect = CalculateFaceRectangle(face, baseImage.Width, baseImage.Height);
-                    using var faceImage = baseImage.Clone(ctx => ctx.Crop(faceRect));
-
                     var thumbnailSize = 150;
-                    faceImage.Mutate(x => x.Resize(new ResizeOptions
-                    {
-                        Mode = ResizeMode.Crop,
-                        Size = new Size(thumbnailSize, thumbnailSize)
-                    }));
+                    using var faceImage = SkiaImage.CropCover(baseImage, faceRect, thumbnailSize);
 
-                    faceImage.Save(faceThumbnailPath.Path);
+                    SkiaImage.Save(faceImage, faceThumbnailPath.Path);
                     await faceThumbnailPath.SaveChanges();
                 }
                 catch (Exception ex)

@@ -10,8 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Metadata.Profiles.Exif;
+using GaleriePhotos.Services.Imaging;
 
 namespace GaleriePhotos.Services.Background
 {
@@ -178,25 +177,7 @@ namespace GaleriePhotos.Services.Background
 
             try
             {
-                var imageInfo = Image.Identify(stream);
-                var exifProfile = imageInfo?.Metadata?.ExifProfile;
-                if (exifProfile == null)
-                {
-                    return false;
-                }
-
-                var dateTimeValue = exifProfile.Values.FirstOrDefault(x => x.Tag == ExifTag.DateTime);
-                if (dateTimeValue == null)
-                {
-                    return false;
-                }
-
-                if (!DateTime.TryParseExact((string)dateTimeValue.GetValue()!, "yyyy:MM:dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
-                {
-                    return false;
-                }
-
-                return true;
+                return PhotoExifReader.Read(stream).DateTaken.HasValue;
             }
             catch (Exception ex)
             {
