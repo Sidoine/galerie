@@ -5953,7 +5953,7 @@ __metadata:
     folke-service-helpers: "npm:^3.7.2"
     leaflet: "npm:^1.9.4"
     mobx: "npm:^6.16.1"
-    mobx-react-lite: "npm:^4.1.0"
+    mobx-react-lite: "npm:^5.1.4"
     react: "npm:19.3.1"
     react-dom: "npm:19.3.1"
     react-leaflet: "npm:^5.0.0"
@@ -7642,20 +7642,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"mobx-react-lite@npm:^4.1.0":
-  version: 4.1.1
-  resolution: "mobx-react-lite@npm:4.1.1"
-  dependencies:
-    use-sync-external-store: "npm:^1.4.0"
+"mobx-react-lite@npm:^5.1.4":
+  version: 5.1.4
+  resolution: "mobx-react-lite@npm:5.1.4"
   peerDependencies:
-    mobx: ^6.9.0
-    react: ^16.8.0 || ^17 || ^18 || ^19
-  peerDependenciesMeta:
-    react-dom:
-      optional: true
-    react-native:
-      optional: true
-  checksum: 10c0/296b29487dc9fae7b7dd8eb39454d980fcfe59bf4c160ac911faa55469f9ebe2953661efca588f6d7929a2b071f234c7c4d717beaf5819d548be9b58c39874f1
+    mobx: ^7.0.0
+    react: ^18 || ^19
+  checksum: 10c0/64f7cba0d9621adf9d6234a54efc6cb02f2ada1c2a68a99dc4cfd8cd19e4400ce6544f18e7a1c178ef48c8f716d8e658a09508ed5e6ca96c5698225873cfd881
   languageName: node
   linkType: hard
 
@@ -9750,15 +9743,6 @@ __metadata:
     "@types/react":
       optional: true
   checksum: 10c0/161599bf921cfaa41c85d2b01c871975ee99260f3e874c2d41c05890d41170297bdcf314bc5185e7a700de2034ac5b888e3efc8e9f35724f4918f53538d717c9
-  languageName: node
-  linkType: hard
-
-"use-sync-external-store@npm:^1.4.0":
-  version: 1.6.0
-  resolution: "use-sync-external-store@npm:1.6.0"
-  peerDependencies:
-    react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-  checksum: 10c0/35e1179f872a53227bdf8a827f7911da4c37c0f4091c29b76b1e32473d1670ebe7bcd880b808b7549ba9a5605c233350f800ffab963ee4a4ee346ee983b6019b
   languageName: node
   linkType: hard
 
