@@ -5348,9 +5348,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"expo-image@npm:~57.0.1":
-  version: 57.0.1
-  resolution: "expo-image@npm:57.0.1"
+"expo-image@npm:~58.0.19":
+  version: 58.0.19
+  resolution: "expo-image@npm:58.0.19"
   dependencies:
     sf-symbols-typescript: "npm:^2.2.0"
   peerDependencies:
@@ -5361,7 +5361,7 @@ __metadata:
   peerDependenciesMeta:
     react-native-web:
       optional: true
-  checksum: 10c0/22bb454a1145640f682604715126c8d493c4e216fc5968fb0ede5bf229a81fe236bf65d9a7a93291b35e4bb1801f1ef831f10848dbf9fd80a4fe9551372b4dda
+  checksum: 10c0/52c1f2c6c5910bfa2973b66c7cb4ca15d19c4bb07ed2596b739ba6f6407cd753ceb28057881dc0bf6ed58d4da7ae7879c620166122bd321727310f745598a35a
   languageName: node
   linkType: hard
 
@@ -5939,7 +5939,7 @@ __metadata:
     expo-dev-client: "npm:~57.0.10"
     expo-font: "npm:~57.0.1"
     expo-haptics: "npm:~57.0.1"
-    expo-image: "npm:~57.0.1"
+    expo-image: "npm:~58.0.19"
     expo-linking: "npm:~57.0.4"
     expo-router: "npm:~57.0.9"
     expo-secure-store: "npm:~57.0.1"
