@@ -20,7 +20,7 @@
     "@shopify/flash-list": "2.3.3",
     "@types/react-leaflet": "^3.0.0",
     "expo": "^57.0.9",
-    "expo-constants": "~57.0.8",
+    "expo-constants": "~58.0.16",
     "expo-dev-client": "~57.0.10",
     "expo-font": "~57.0.1",
     "expo-haptics": "~57.0.1",
