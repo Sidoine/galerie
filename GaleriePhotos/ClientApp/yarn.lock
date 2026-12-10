@@ -5513,12 +5513,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"expo-secure-store@npm:~57.0.1":
-  version: 57.0.1
-  resolution: "expo-secure-store@npm:57.0.1"
+"expo-secure-store@npm:~58.0.3":
+  version: 58.0.3
+  resolution: "expo-secure-store@npm:58.0.3"
   peerDependencies:
     expo: "*"
-  checksum: 10c0/79439f0e4e38a4668da57a0262867a558f9e37bb657d627ce8e19cb3db9a3de003eacb95f738c6dba9a1ba644bd94aab31b6e906dd87d36a911dbd00a4ea128c
+  checksum: 10c0/9a8a37d6d97e95e0b7e5dacf730b1b6c5321189ba4100effc29afbb419e6e5d7fe5e147717997121eef9e019e1f4a3bc0cbfd3434e34312befc92f74f7dd94ce
   languageName: node
   linkType: hard
 
@@ -5942,7 +5942,7 @@ __metadata:
     expo-image: "npm:~57.0.1"
     expo-linking: "npm:~57.0.4"
     expo-router: "npm:~57.0.9"
-    expo-secure-store: "npm:~57.0.1"
+    expo-secure-store: "npm:~58.0.3"
     expo-sharing: "npm:~57.0.8"
     expo-splash-screen: "npm:~57.0.5"
     expo-status-bar: "npm:~57.0.1"
