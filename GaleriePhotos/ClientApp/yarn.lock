@@ -1662,10 +1662,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/runtime@npm:^8.1.4":
-  version: 8.1.4
-  resolution: "@babel/runtime@npm:8.1.4"
-  checksum: 10c0/f895b15830eb09add0a5354b09468d2ce09c43afd492c4ba38dc0303cdf160cb515d834fe08b05c78ddb532e245ef915d5dc9d3b7d5919470c4a3c181fefe944
+"@babel/runtime@npm:^8.1.5":
+  version: 8.1.5
+  resolution: "@babel/runtime@npm:8.1.5"
+  checksum: 10c0/103d54f09541293cf5ab83e430effd53bea6fcd50fe8272d4dc8e7face57c30a4f432cdb94e0068b2b8fc6332c0e80518e4f35fc8688b750356daaec038a64ab
   languageName: node
   linkType: hard
 
@@ -3333,9 +3333,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@react-navigation/core@npm:^7.25.0":
-  version: 7.25.0
-  resolution: "@react-navigation/core@npm:7.25.0"
+"@react-navigation/core@npm:^7.25.1":
+  version: 7.25.1
+  resolution: "@react-navigation/core@npm:7.25.1"
   dependencies:
     "@react-navigation/routers": "npm:^7.6.6"
     escape-string-regexp: "npm:^4.0.0"
@@ -3344,55 +3344,55 @@ __metadata:
     use-latest-callback: "npm:^0.2.4"
   peerDependencies:
     react: ">= 18.2.0"
-  checksum: 10c0/a24fb36ad3b28286e3ad1527772ab251ea5a074b05112b85806cfc41ed256ef5177f15b3c0c6443d612798c227bbf5a5a64658b9615cc651df75c20cc100ae41
+  checksum: 10c0/878008b6449c4fbbcf49567569d45cbfe46bede01273b785d5700be56ff81975e697b779edbae8864b21f3863c596aa013a6ac0b8fda180270dfe7987c64c5e7
   languageName: node
   linkType: hard
 
-"@react-navigation/drawer@npm:^7.14.5":
-  version: 7.14.5
-  resolution: "@react-navigation/drawer@npm:7.14.5"
+"@react-navigation/drawer@npm:^7.14.6":
+  version: 7.14.6
+  resolution: "@react-navigation/drawer@npm:7.14.6"
   dependencies:
-    "@react-navigation/elements": "npm:^2.9.46"
+    "@react-navigation/elements": "npm:^2.9.47"
     color: "npm:^4.2.3"
-    react-native-drawer-layout: "npm:^4.2.13"
+    react-native-drawer-layout: "npm:^4.2.14"
     use-latest-callback: "npm:^0.2.4"
   peerDependencies:
-    "@react-navigation/native": ^7.5.2
+    "@react-navigation/native": ^7.5.3
     react: ">= 18.2.0"
     react-native: "*"
     react-native-gesture-handler: ">= 2.0.0"
     react-native-reanimated: ">= 2.0.0"
     react-native-safe-area-context: ">= 4.0.0"
     react-native-screens: ">= 4.0.0"
-  checksum: 10c0/4876efb6134285884a236357c70eee3fc4f68cd3f4d0996bec454bfa673521e47d04099ae11100ed3c77872b58928ac85a5b47b80ece01ee103ad676fd59770b
+  checksum: 10c0/2ca3c105bb7fb6bbf7cb36b5e76988774a30fe1f9209b68c764a7770a33cefe2606f52904d796def2d2f1910c6c8d07f029d8397c8670f13857ebfd35bdd8805
   languageName: node
   linkType: hard
 
-"@react-navigation/elements@npm:^2.9.46":
-  version: 2.9.46
-  resolution: "@react-navigation/elements@npm:2.9.46"
+"@react-navigation/elements@npm:^2.9.47":
+  version: 2.9.47
+  resolution: "@react-navigation/elements@npm:2.9.47"
   dependencies:
     color: "npm:^4.2.3"
     use-latest-callback: "npm:^0.2.4"
     use-sync-external-store: "npm:^1.7.0"
   peerDependencies:
     "@react-native-masked-view/masked-view": ">= 0.2.0"
-    "@react-navigation/native": ^7.5.2
+    "@react-navigation/native": ^7.5.3
     react: ">= 18.2.0"
     react-native: "*"
     react-native-safe-area-context: ">= 4.0.0"
   peerDependenciesMeta:
     "@react-native-masked-view/masked-view":
       optional: true
-  checksum: 10c0/a43f48b92c9bf540d28c579c8f6e6926828428deb6cb71886613bb30a471cb8583a2ecb1efb70bfe56b4c97236fac1d9c78a052f5d9c1ad60150223a24346db2
+  checksum: 10c0/5ae435292d18c53e5f5c288691c3928b842fc440b72073e11bfb9361788ce1685bf6d23d1f97699c8bfca0e5bc5c897e4bac252ac3064c4d6af81b0238cf4f00
   languageName: node
   linkType: hard
 
-"@react-navigation/native@npm:^7.5.2":
-  version: 7.5.2
-  resolution: "@react-navigation/native@npm:7.5.2"
+"@react-navigation/native@npm:^7.5.3":
+  version: 7.5.3
+  resolution: "@react-navigation/native@npm:7.5.3"
   dependencies:
-    "@react-navigation/core": "npm:^7.25.0"
+    "@react-navigation/core": "npm:^7.25.1"
     escape-string-regexp: "npm:^4.0.0"
     fast-deep-equal: "npm:^3.1.3"
     nanoid: "npm:^3.3.20"
@@ -3401,7 +3401,7 @@ __metadata:
   peerDependencies:
     react: ">= 18.2.0"
     react-native: "*"
-  checksum: 10c0/03bc303926904093069d773de9a5fd378d2178f66787eb3f7b240dd30a18d2a7da22f3badfb7b1dda385601fa8fe91166ccd22d13e54803a6b640206c9418c82
+  checksum: 10c0/e43bdfff4ab2a46524c1d45eb72d8fb3ea2e2e4a803709928d62b9a085eb7138ffae2a2017e1e62bb2f6769ce87dc3d4f8a19967986d08c537bd24b2694bf608
   languageName: node
   linkType: hard
 
@@ -5921,12 +5921,12 @@ __metadata:
   resolution: "galeriephotos@workspace:."
   dependencies:
     "@babel/core": "npm:^8.1.5"
-    "@babel/runtime": "npm:^8.1.4"
+    "@babel/runtime": "npm:^8.1.5"
     "@expo/metro-runtime": "npm:~57.0.8"
     "@expo/vector-icons": "npm:^15.1.1"
     "@react-native/metro-config": "npm:0.86.2"
-    "@react-navigation/drawer": "npm:^7.14.5"
-    "@react-navigation/native": "npm:^7.5.2"
+    "@react-navigation/drawer": "npm:^7.14.6"
+    "@react-navigation/native": "npm:^7.5.3"
     "@shopify/flash-list": "npm:2.3.3"
     "@types/leaflet": "npm:^1.9.23"
     "@types/react": "npm:~19.3.3"
@@ -5958,7 +5958,7 @@ __metadata:
     react-dom: "npm:19.3.1"
     react-leaflet: "npm:^5.0.0"
     react-native: "npm:0.86.2"
-    react-native-gesture-handler: "npm:~3.5.0"
+    react-native-gesture-handler: "npm:~3.5.1"
     react-native-maps: "npm:^1.29.11"
     react-native-reanimated: "npm:4.7.1"
     react-native-safe-area-context: "npm:~5.11.1"
@@ -8295,9 +8295,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-drawer-layout@npm:^4.2.13":
-  version: 4.2.13
-  resolution: "react-native-drawer-layout@npm:4.2.13"
+"react-native-drawer-layout@npm:^4.2.14":
+  version: 4.2.14
+  resolution: "react-native-drawer-layout@npm:4.2.14"
   dependencies:
     use-latest-callback: "npm:^0.2.4"
   peerDependencies:
@@ -8305,7 +8305,7 @@ __metadata:
     react-native: "*"
     react-native-gesture-handler: ">= 2.0.0"
     react-native-reanimated: ">= 2.0.0"
-  checksum: 10c0/fd02117ed02ef60b2d5d9bb077e8235a9da2c1f4cef876fbd34ef5439ad1d46a493a2ce8f153138dbff1191e17a77329fdf74b26191c6bda44495e3ed24e2ab2
+  checksum: 10c0/4b96043c178d42a9b9c5d40eb55fa05068f3154aa425f594a6aa63ab23375db339194353b408036d83ede6afb99a06e4728c135fc6a0748dc37543304377c0ea
   languageName: node
   linkType: hard
 
@@ -8324,16 +8324,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-gesture-handler@npm:~3.5.0":
-  version: 3.5.0
-  resolution: "react-native-gesture-handler@npm:3.5.0"
+"react-native-gesture-handler@npm:~3.5.1":
+  version: 3.5.1
+  resolution: "react-native-gesture-handler@npm:3.5.1"
   dependencies:
     "@types/react-test-renderer": "npm:^19.1.0"
     invariant: "npm:^2.2.4"
   peerDependencies:
     react: "*"
     react-native: "*"
-  checksum: 10c0/9202071bfcbb3d7152547db471fa21f0a46692613194d3fd78c4516b0431578612edeb1bd1b6c9f92daa2a3aa51ea8d0b36d9df60f14cefb7bd48330c81e5a58
+  checksum: 10c0/03600386ce949c889ce8362129d04f6727e3641ea771b7548930b10e2a87c52d09a31109077a5aeb636ae26ba02e8c1df61b64d21b0704c7713cf6d8ef789e2f
   languageName: node
   linkType: hard
 

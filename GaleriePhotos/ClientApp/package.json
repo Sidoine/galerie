@@ -12,11 +12,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@babel/runtime": "^8.1.4",
+    "@babel/runtime": "^8.1.5",
     "@expo/metro-runtime": "~57.0.8",
     "@expo/vector-icons": "^15.1.1",
-    "@react-navigation/drawer": "^7.14.5",
-    "@react-navigation/native": "^7.5.2",
+    "@react-navigation/drawer": "^7.14.6",
+    "@react-navigation/native": "^7.5.3",
     "@shopify/flash-list": "2.3.3",
     "@types/react-leaflet": "^3.0.0",
     "expo": "^57.0.9",
@@ -43,7 +43,7 @@
     "react-dom": "19.3.1",
     "react-leaflet": "^5.0.0",
     "react-native": "0.86.2",
-    "react-native-gesture-handler": "~3.5.0",
+    "react-native-gesture-handler": "~3.5.1",
     "react-native-maps": "^1.29.11",
     "react-native-reanimated": "4.7.1",
     "react-native-safe-area-context": "~5.11.1",
