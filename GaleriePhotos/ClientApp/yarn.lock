@@ -5568,7 +5568,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"expo-symbols@npm:^57.0.1, expo-symbols@npm:~57.0.1":
+"expo-symbols@npm:^57.0.1":
   version: 57.0.1
   resolution: "expo-symbols@npm:57.0.1"
   dependencies:
@@ -5580,6 +5580,21 @@ __metadata:
     react: "*"
     react-native: "*"
   checksum: 10c0/ee338e91a3d18b64a8430c6d506a10e906158b5ddbe5c0712a0e12e602b4b5ffea17cfdb826d94a2681b1b02d5a30b92e19be86835e3989a058de30767b98096
+  languageName: node
+  linkType: hard
+
+"expo-symbols@npm:~58.0.5":
+  version: 58.0.5
+  resolution: "expo-symbols@npm:58.0.5"
+  dependencies:
+    "@expo-google-fonts/material-symbols": "npm:^0.4.1"
+    sf-symbols-typescript: "npm:^2.0.0"
+  peerDependencies:
+    expo: "*"
+    expo-font: "*"
+    react: "*"
+    react-native: "*"
+  checksum: 10c0/7b4bf3adcb0eb2bc5b85e90e2c1195fb78ab37873c8113a783d6f2ce2819b10bd1fc500059afb4a67f3c0ed93e6524493dd92dc81abe2f2515056ac51d5da7ec
   languageName: node
   linkType: hard
 
@@ -5946,7 +5961,7 @@ __metadata:
     expo-sharing: "npm:~57.0.8"
     expo-splash-screen: "npm:~57.0.5"
     expo-status-bar: "npm:~57.0.1"
-    expo-symbols: "npm:~57.0.1"
+    expo-symbols: "npm:~58.0.5"
     expo-system-ui: "npm:~57.0.2"
     expo-video: "npm:~57.0.2"
     expo-web-browser: "npm:~57.0.2"
