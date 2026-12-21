@@ -6200,11 +6200,11 @@ __metadata:
   languageName: node
   linkType: hard
 
-"expo-system-ui@npm:~57.0.2":
-  version: 57.0.2
-  resolution: "expo-system-ui@npm:57.0.2"
+"expo-system-ui@npm:~58.0.7":
+  version: 58.0.7
+  resolution: "expo-system-ui@npm:58.0.7"
   dependencies:
-    "@react-native/normalize-colors": "npm:0.86.2"
+    "@react-native/normalize-colors": "npm:0.88.1"
     debug: "npm:^4.3.2"
   peerDependencies:
     expo: "*"
@@ -6213,7 +6213,7 @@ __metadata:
   peerDependenciesMeta:
     react-native-web:
       optional: true
-  checksum: 10c0/65b790fd6ba438f3e462080062a3cf1358666d1ea68c482412d40cdb5da9bec7ab8d176c2a155d824c97a6dbbc9950931fb8bc898724668bfe74181316434c0b
+  checksum: 10c0/d09de8e33c5c7324199316edf486de9fede527281e28f82435cf288a3b8252deeea9b5b79c563d155791b87b644c3715279444bd605b6f385863e344ac7e003e
   languageName: node
   linkType: hard
 
@@ -6606,7 +6606,7 @@ __metadata:
     expo-splash-screen: "npm:~58.0.15"
     expo-status-bar: "npm:~57.0.1"
     expo-symbols: "npm:~57.0.1"
-    expo-system-ui: "npm:~57.0.2"
+    expo-system-ui: "npm:~58.0.7"
     expo-video: "npm:~57.0.2"
     expo-web-browser: "npm:~57.0.2"
     folke-service-helpers: "npm:^3.7.2"
