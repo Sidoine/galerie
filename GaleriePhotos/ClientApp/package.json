@@ -21,7 +21,7 @@
     "@types/react-leaflet": "^3.0.0",
     "expo": "^58.1.1",
     "expo-constants": "~58.0.16",
-    "expo-dev-client": "~57.0.10",
+    "expo-dev-client": "~58.0.23",
     "expo-font": "~57.0.1",
     "expo-haptics": "~57.0.1",
     "expo-image": "~57.0.1",
