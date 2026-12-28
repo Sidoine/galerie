@@ -5,7 +5,7 @@ import {
   PlaceFull,
 } from "../services/views";
 import { PlaceController } from "../services/place";
-import { createContext, useContext, useMemo } from "react";
+import { createContext, use, useMemo } from "react";
 import { MapLoader, useApiClient, ValueLoader } from "folke-service-helpers";
 
 class PlacesStore {
@@ -105,14 +105,14 @@ export function PlacesStoreProvider({
   }, [apiClient, galleryId]);
 
   return (
-    <PlacesStoreContext.Provider value={placesStore}>
+    <PlacesStoreContext value={placesStore}>
       {children}
-    </PlacesStoreContext.Provider>
+    </PlacesStoreContext>
   );
 }
 
 export function usePlacesStore(): PlacesStore {
-  const store = useContext(PlacesStoreContext);
+  const store = use(PlacesStoreContext);
   if (!store) {
     throw new Error("usePlacesStore must be used within a PlacesStoreProvider");
   }

@@ -1,7 +1,7 @@
 import { useApiClient } from "folke-service-helpers";
 import { action, computed, makeObservable, observable } from "mobx";
 import { User } from "../services/views";
-import { createContext, useContext, useMemo } from "react";
+import { createContext, use, useMemo } from "react";
 import { MeController } from "../services/me";
 import { AuthenticationProps, useAuthenticationStore } from "./authentication";
 
@@ -59,12 +59,12 @@ export function MeStoreProvider({ children }: { children: React.ReactNode }) {
     return new MeStore(authentication, meService);
   }, [apiClient, authentication]);
   return (
-    <MeStoreContext.Provider value={store}>{children}</MeStoreContext.Provider>
+    <MeStoreContext value={store}>{children}</MeStoreContext>
   );
 }
 
 export function useMeStore() {
-  const store = useContext(MeStoreContext);
+  const store = use(MeStoreContext);
   if (!store) throw new Error("No MeStoreContext provided");
   return store;
 }

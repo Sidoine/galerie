@@ -36,7 +36,7 @@ function BreadCrumbs({ store }: { store: PhotoContainerStore }) {
       <View style={styles.container}>
         <View style={styles.breadcrumbsRow}>
           {store.breadCrumbs.map((crumb, index) => (
-            <Link key={index} href={crumb.url} style={[styles.text]}>
+            <Link key={crumb.id} href={crumb.url} style={[styles.text]}>
               <Text style={{ color: "#007aff" }}>{crumb.name}</Text>
               {index < store.breadCrumbs.length - 1 && <Text> &gt;</Text>}
             </Link>
@@ -54,6 +54,7 @@ function BreadCrumbs({ store }: { store: PhotoContainerStore }) {
       </View>
       {store.renameContainer && (
         <EditNameModal
+          key={currentName}
           visible={editModalVisible}
           currentName={currentName}
           onClose={handleCloseEditModal}

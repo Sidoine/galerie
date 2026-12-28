@@ -1,7 +1,7 @@
 import { action, makeObservable, observable } from "mobx";
 import { Gallery, GalleryFull } from "../services/views";
 import { MeController } from "../services/me";
-import { createContext, useContext, useMemo } from "react";
+import { createContext, use, useMemo } from "react";
 import { MapLoader, useApiClient } from "folke-service-helpers";
 import { GalleryController } from "@/services/gallery";
 
@@ -77,14 +77,14 @@ export function GalleriesStoreProvider({
     return new GalleriesStore(meController, galleryLoader, galleryController);
   }, [apiClient]);
   return (
-    <GalleriesStoreContext.Provider value={store}>
+    <GalleriesStoreContext value={store}>
       {children}
-    </GalleriesStoreContext.Provider>
+    </GalleriesStoreContext>
   );
 }
 
 export function useGalleriesStore() {
-  const store = useContext(GalleriesStoreContext);
+  const store = use(GalleriesStoreContext);
   if (!store) throw new Error("No GalleriesStoreContext provided");
 
   return store;

@@ -13,7 +13,7 @@ import { PhotoMoveModal } from "./modals/photo-move-modal";
 import { AlbumCreateModal } from "./modals/album-create-modal";
 import { MaterialIcons } from "@expo/vector-icons";
 import { useSelectedPhotosStore } from "@/stores/selected-photos";
-import { useCallback, useEffect, useState, useMemo } from "react";
+import { useCallback, useState, useMemo } from "react";
 import { observer } from "mobx-react-lite";
 import { useMembersStore } from "@/stores/members";
 import { useRouter } from "expo-router";
@@ -324,7 +324,6 @@ function HeaderMenu({ store }: { store: PhotoContainerStore }) {
     handleClearSelection,
   ]);
 
-  const [canDisplaySlideshow, setCanDisplaySlideshow] = useState(false);
 
   const contextMenuItems: ActionMenuItem[] = useMemo(
     () => [
@@ -341,10 +340,7 @@ function HeaderMenu({ store }: { store: PhotoContainerStore }) {
     [handleDownloadZip, isZipDownloadInProgress],
   );
 
-  useEffect(() => {
-    // Enable slideshow button only if there are more than 1 photo
-    setCanDisplaySlideshow(store.paginatedPhotosStore.photos.length > 1);
-  }, [store.paginatedPhotosStore.photos.length]);
+  const canDisplaySlideshow = store.paginatedPhotosStore.photos.length > 1;
 
   return (
     <>

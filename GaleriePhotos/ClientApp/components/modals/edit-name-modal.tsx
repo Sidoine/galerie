@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -24,16 +24,14 @@ export const EditNameModal = observer(function EditNameModal({
   onClose,
   onSave,
 }: EditNameModalProps) {
-  const [name, setName] = useState("");
+  const [name, setName] = useState(currentName);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (visible) {
-      setName(currentName);
-    } else {
-      setName("");
-    }
-  }, [visible, currentName]);
+  const handleClose = () => {
+    setName(currentName);
+    setLoading(false);
+    onClose();
+  };
 
   const handleSave = async () => {
     if (!name.trim()) {
@@ -45,13 +43,12 @@ export const EditNameModal = observer(function EditNameModal({
       setLoading(true);
       await onSave(name.trim());
       Alert.alert("Succès", "Le nom a été mis à jour");
-      onClose();
     } catch (error) {
       console.error("Error updating name:", error);
       Alert.alert("Erreur", "Une erreur est survenue lors de la mise à jour");
     } finally {
       setLoading(false);
-      onClose();
+      handleClose();
     }
   };
 
@@ -60,9 +57,9 @@ export const EditNameModal = observer(function EditNameModal({
       visible={visible}
       transparent
       animationType="fade"
-      onRequestClose={onClose}
+      onRequestClose={handleClose}
     >
-      <Pressable style={styles.modalBackdrop} onPress={onClose}>
+      <Pressable style={styles.modalBackdrop} onPress={handleClose}>
         <Pressable style={styles.modal} onPress={(e) => e.stopPropagation()}>
           <Text style={styles.modalTitle}>Modifier le nom</Text>
 
@@ -81,7 +78,7 @@ export const EditNameModal = observer(function EditNameModal({
           <View style={styles.buttonRow}>
             <TouchableOpacity
               style={[styles.button, styles.cancelButton]}
-              onPress={onClose}
+              onPress={handleClose}
               disabled={loading}
             >
               <Text style={styles.cancelButtonText}>Annuler</Text>

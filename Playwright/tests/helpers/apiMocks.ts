@@ -23,6 +23,9 @@ interface RegisterApiMocksConfig {
   visibilities?: unknown[];
   places?: AnyRecord;
   photoDetailsById?: AnyRecord;
+  dashboardStatistics?: unknown;
+  gpsBackfillProgress?: unknown;
+  autoNamedFacePairs?: unknown[];
   directories?: DirectoryMocksConfig;
 }
 
@@ -48,6 +51,9 @@ export async function registerApiMocks(
     visibilities = [],
     places = {},
     photoDetailsById = {},
+    dashboardStatistics,
+    gpsBackfillProgress,
+    autoNamedFacePairs = [],
     directories = {},
   } = config;
 
@@ -80,6 +86,27 @@ export async function registerApiMocks(
 
     if (method === "GET" && pathname === `/api/galleries/${galleryId}`) {
       return respond(route, gallery ?? null);
+    }
+
+    if (
+      method === "GET" &&
+      pathname === `/api/galleries/${galleryId}/dashboard/statistics`
+    ) {
+      return respond(route, dashboardStatistics ?? null);
+    }
+
+    if (
+      method === "GET" &&
+      pathname === `/api/galleries/${galleryId}/dashboard/gps-backfill-progress`
+    ) {
+      return respond(route, gpsBackfillProgress ?? null);
+    }
+
+    if (
+      method === "GET" &&
+      pathname === `/api/gallery/${galleryId}/faces/auto-named-pairs`
+    ) {
+      return respond(route, autoNamedFacePairs);
     }
 
     if (
@@ -234,7 +261,7 @@ export async function registerApiMocks(
     }
 
     const directoryChildrenMatch = pathname.match(
-      /^\/api\/directories\/(\d+)\/directories$/
+      /^\/api\/directories\/(\d+)\/subdirectories$/
     );
     if (method === "GET" && directoryChildrenMatch) {
       const directoryId = Number(directoryChildrenMatch[1]);

@@ -20,7 +20,7 @@ export const AlertProvider: React.FC<{
   children: React.ReactNode;
 }> = ({ children }) => {
   const [open, setOpen] = React.useState(false);
-  const [alert, setAlertState] = React.useState<{
+  const [alertData, setAlertData] = React.useState<{
     title: string;
     message?: string;
     buttons?: AlertButton[];
@@ -32,24 +32,24 @@ export const AlertProvider: React.FC<{
 
   const setAlert = useCallback(
     (title: string, message?: string, buttons?: AlertButton[]) => {
-      setAlertState({ title, message, buttons });
+      setAlertData({ title, message, buttons });
       setOpen(true);
     },
-    [setAlertState, setOpen]
+    [setAlertData, setOpen]
   );
 
   const closeAlert = useCallback(() => {
     setOpen(false);
   }, [setOpen]);
 
-  const buttonsToRender = alert.buttons?.length
-    ? alert.buttons
+  const buttonsToRender = alertData.buttons?.length
+    ? alertData.buttons
     : [{ text: "Fermer", style: "cancel" as const }];
 
   const isColumnLayout = buttonsToRender.length > 2;
 
   return (
-    <AlertContext.Provider value={setAlert}>
+    <AlertContext value={setAlert}>
       <Modal
         visible={open}
         transparent
@@ -58,25 +58,25 @@ export const AlertProvider: React.FC<{
       >
         <View style={styles.backdrop}>
           <View style={styles.modal}>
-            {Boolean(alert.title) && (
+            {Boolean(alertData.title) && (
               <Text
                 style={[
                   styles.title,
-                  !alert.message && styles.titleWithoutMessage,
+                  !alertData.message && styles.titleWithoutMessage,
                 ]}
               >
-                {alert.title}
+                {alertData.title}
               </Text>
             )}
 
-            {Boolean(alert.message) && (
+            {Boolean(alertData.message) && (
               <Text
                 style={[
                   styles.message,
-                  !alert.title && styles.messageWithoutTitle,
+                  !alertData.title && styles.messageWithoutTitle,
                 ]}
               >
-                {alert.message}
+                {alertData.message}
               </Text>
             )}
 
@@ -111,7 +111,7 @@ export const AlertProvider: React.FC<{
 
                 return (
                   <TouchableOpacity
-                    key={`${buttonLabel}-${index}`}
+                    key={buttonLabel}
                     style={[
                       styles.button,
                       isColumnLayout
@@ -140,12 +140,12 @@ export const AlertProvider: React.FC<{
         </View>
       </Modal>
       {children}
-    </AlertContext.Provider>
+    </AlertContext>
   );
 };
 
 export const useAlert = () => {
-  const context = React.useContext(AlertContext);
+  const context = React.use(AlertContext);
   if (!context) {
     throw new Error("useAlert must be used within an AlertProvider");
   }

@@ -50,8 +50,10 @@ const DashboardScreen = observer(function DashboardScreen() {
   const faceController = useMemo(() => new FaceController(apiClient), [apiClient]);
   const [processingFaceIds, setProcessingFaceIds] = useState<number[]>([]);
   const [bulkAutoNamingProcessing, setBulkAutoNamingProcessing] = useState(false);
-  const [loadingMoreAutoNamedFaces, setLoadingMoreAutoNamedFaces] = useState(false);
   const [autoNamedActionError, setAutoNamedActionError] = useState<string | null>(
+    null
+  );
+  const [failedAutoNamedLoadKey, setFailedAutoNamedLoadKey] = useState<string | null>(
     null
   );
 
@@ -70,6 +72,7 @@ const DashboardScreen = observer(function DashboardScreen() {
         setShowAlbumsWithoutGps(false);
         setShowAutoNamedFaces(false);
         setAutoNamedActionError(null);
+        setFailedAutoNamedLoadKey(null);
         if (silent) {
           setRefreshing(true);
         } else {
@@ -124,10 +127,6 @@ const DashboardScreen = observer(function DashboardScreen() {
   useEffect(() => {
     loadStatistics();
   }, [loadStatistics]);
-
-  useEffect(() => {
-    setShowAlbumsWithoutGps(false);
-  }, [galleryId]);
 
   const navigateToAlbum = useCallback(
     (albumInfo: AlbumWithoutGpsInfo) => {
@@ -249,22 +248,26 @@ const DashboardScreen = observer(function DashboardScreen() {
     ]
   );
 
+  const autoNamedFacesCount = statistics?.autoNamedFacesCount ?? 0;
+  const autoNamedFaceSampleCount = statistics?.autoNamedFaceSamples.length ?? 0;
+  const autoNamedLoadKey = galleryId
+    ? `${galleryId}:${autoNamedFacesCount}`
+    : null;
+
   useEffect(() => {
     if (
       !galleryId ||
       !statistics ||
-      statistics.autoNamedFacesCount <= 0 ||
-      statistics.autoNamedFaceSamples.length > 0 ||
-      loadingMoreAutoNamedFaces ||
+      autoNamedFacesCount <= 0 ||
+      autoNamedFaceSampleCount > 0 ||
       bulkAutoNamingProcessing ||
-      processingFaceIds.length > 0
+      processingFaceIds.length > 0 ||
+      failedAutoNamedLoadKey === autoNamedLoadKey
     ) {
       return;
     }
 
     let isCancelled = false;
-    setLoadingMoreAutoNamedFaces(true);
-    setAutoNamedActionError(null);
 
     (async () => {
       try {
@@ -278,6 +281,7 @@ const DashboardScreen = observer(function DashboardScreen() {
 
         if (!response.ok) {
           if (!isCancelled) {
+            setFailedAutoNamedLoadKey(autoNamedLoadKey);
             setAutoNamedActionError("Impossible de charger de nouvelles paires");
           }
           return;
@@ -304,11 +308,8 @@ const DashboardScreen = observer(function DashboardScreen() {
         });
       } catch {
         if (!isCancelled) {
+          setFailedAutoNamedLoadKey(autoNamedLoadKey);
           setAutoNamedActionError("Impossible de charger de nouvelles paires");
-        }
-      } finally {
-        if (!isCancelled) {
-          setLoadingMoreAutoNamedFaces(false);
         }
       }
     })();
@@ -318,9 +319,12 @@ const DashboardScreen = observer(function DashboardScreen() {
     };
   }, [
     bulkAutoNamingProcessing,
+    autoNamedFaceSampleCount,
+    autoNamedFacesCount,
+    autoNamedLoadKey,
+    failedAutoNamedLoadKey,
     faceController,
     galleryId,
-    loadingMoreAutoNamedFaces,
     processingFaceIds.length,
     statistics,
   ]);

@@ -1,7 +1,7 @@
 import { Href, useRouter } from "expo-router";
 import { observer } from "mobx-react-lite";
 import { usePlacesStore } from "./places";
-import { createContext, useCallback, useContext, useMemo } from "react";
+import { createContext, useCallback, use, useMemo } from "react";
 import { PaginatedPhotosStore, PhotoResponse } from "./paginated-photos";
 import {
   BreadCrumb,
@@ -248,14 +248,14 @@ export const PlaceStoreProvider = observer(function PlaceStoreProvider({
     getSlideshowLink,
   ]);
   return (
-    <PlaceStoreContext.Provider value={placeStore}>
+    <PlaceStoreContext value={placeStore}>
       {children}
-    </PlaceStoreContext.Provider>
+    </PlaceStoreContext>
   );
 });
 
 export function usePlaceStore() {
-  const store = useContext(PlaceStoreContext);
+  const store = use(PlaceStoreContext);
   if (!store) {
     throw new Error("usePlaceStore must be used within a PlaceStoreProvider.");
   }

@@ -141,7 +141,7 @@ test.describe("Slideshow feature", () => {
     await expect(slideshowButton).toBeVisible();
   });
 
-  test.skip("navigates to slideshow when button is clicked", async ({ page }) => {
+  test("navigates to slideshow when button is clicked", async ({ page }) => {
     await page.goto(`/gallery/${galleryId}`);
 
     // Wait for photos to load
@@ -153,90 +153,63 @@ test.describe("Slideshow feature", () => {
     await expect(slideshowButton).toBeVisible({ timeout: 10000 });
     await slideshowButton.click();
 
-    // Should navigate to slideshow route - increase timeout for navigation
-    await page.waitForURL(`**/gallery/${galleryId}/slideshow?order=date-asc`, {
-      timeout: 15000,
-    });
+    await expect(page).toHaveURL(
+      new RegExp(`/gallery/${galleryId}/slideshow\\?order=date-desc$`)
+    );
   });
 
-  test.skip("displays close button in slideshow", async ({ page }) => {
+  test("displays close button in slideshow", async ({ page }) => {
     await page.goto(`/gallery/${galleryId}/slideshow?order=date-asc`);
 
-    // Wait for slideshow to load
-    await page.waitForTimeout(1000);
-
-    // Check for close button
     const closeButton = page.getByLabel("Fermer le diaporama");
     await expect(closeButton).toBeVisible();
   });
 
-  test.skip("closes slideshow when close button is clicked", async ({ page }) => {
+  test("closes slideshow when close button is clicked", async ({ page }) => {
     await page.goto(`/gallery/${galleryId}/slideshow?order=date-asc`);
 
-    // Wait for slideshow to load
-    await page.waitForTimeout(1000);
-
-    // Click close button
     const closeButton = page.getByLabel("Fermer le diaporama");
+    await expect(closeButton).toBeVisible();
     await closeButton.click();
 
-    // Should navigate back to gallery
-    await page.waitForURL(new RegExp(`/gallery/${galleryId}(\\?.*)?$`));
+    await expect(page).toHaveURL(
+      new RegExp(`/gallery/${galleryId}(\\?.*)?$`)
+    );
   });
 
-  test.skip("hides controls after 5 seconds of inactivity", async ({ page }) => {
+  test("hides controls after 5 seconds of inactivity", async ({ page }) => {
     await page.goto(`/gallery/${galleryId}/slideshow?order=date-asc`);
 
     // Controls should be visible initially
     const closeButton = page.getByLabel("Fermer le diaporama");
     await expect(closeButton).toBeVisible();
 
-    // Wait for 6 seconds (controls should hide after 5 seconds)
-    await page.waitForTimeout(6000);
-
-    // Controls should be hidden
-    await expect(closeButton).toBeHidden();
+    await expect(closeButton).toBeHidden({ timeout: 7000 });
   });
 
-  test.skip("shows controls when user interacts with slideshow", async ({
+  test("shows controls when user interacts with slideshow", async ({
     page,
   }) => {
     await page.goto(`/gallery/${galleryId}/slideshow?order=date-asc`);
 
-    // Wait for controls to hide
-    await page.waitForTimeout(6000);
-
     const closeButton = page.getByLabel("Fermer le diaporama");
-    await expect(closeButton).toBeHidden();
+    await expect(closeButton).toBeHidden({ timeout: 7000 });
 
-    // Click on slideshow area to show controls
     await page.mouse.click(400, 300);
-
-    // Wait a bit for the state to update
-    await page.waitForTimeout(500);
-
-    // Controls should be visible again
     await expect(closeButton).toBeVisible();
   });
 
-  test.skip("displays speed control button in slideshow", async ({ page }) => {
+  test("displays speed control button in slideshow", async ({ page }) => {
     await page.goto(`/gallery/${galleryId}/slideshow?order=date-asc`);
 
-    // Wait for slideshow to load
-    await page.waitForTimeout(1000);
-
-    // Check for speed button
     const speedButton = page.getByLabel(/Vitesse du diaporama/);
     await expect(speedButton).toBeVisible();
   });
 
-  test.skip("cycles through speed options when speed button is clicked", async ({
+  test("cycles through speed options when speed button is clicked", async ({
     page,
   }) => {
     await page.goto(`/gallery/${galleryId}/slideshow?order=date-asc`);
-
-    // Wait for slideshow to load
-    await page.waitForTimeout(1000);
 
     // Get speed button
     const speedButton = page.getByLabel(/Vitesse du diaporama/);
@@ -246,22 +219,18 @@ test.describe("Slideshow feature", () => {
 
     // Click to cycle to 30s
     await speedButton.click();
-    await page.waitForTimeout(300);
     await expect(speedButton).toHaveAccessibleName("Vitesse du diaporama: 30s");
 
     // Click to cycle to pause
     await speedButton.click();
-    await page.waitForTimeout(300);
     await expect(speedButton).toHaveAccessibleName("Vitesse du diaporama: ⏸");
 
     // Click to cycle to 5s
     await speedButton.click();
-    await page.waitForTimeout(300);
     await expect(speedButton).toHaveAccessibleName("Vitesse du diaporama: 5s");
 
     // Click to cycle back to 10s
     await speedButton.click();
-    await page.waitForTimeout(300);
     await expect(speedButton).toHaveAccessibleName("Vitesse du diaporama: 10s");
   });
 

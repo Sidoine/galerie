@@ -1,6 +1,6 @@
 import { Href, useRouter } from "expo-router";
 import { observer } from "mobx-react-lite";
-import { createContext, useCallback, useContext, useMemo } from "react";
+import { createContext, useCallback, use, useMemo } from "react";
 import { useFaceNamesStore } from "./face-names";
 import {
   BreadCrumb,
@@ -187,14 +187,14 @@ export const FaceNameStoreProvider = observer(function FaceNameStoreProvider({
     getSlideshowLink,
   ]);
   return (
-    <FaceNameStoreContext.Provider value={faceNameStore}>
+    <FaceNameStoreContext value={faceNameStore}>
       {children}
-    </FaceNameStoreContext.Provider>
+    </FaceNameStoreContext>
   );
 });
 
 export function useFaceNameStore() {
-  const store = useContext(FaceNameStoreContext);
+  const store = use(FaceNameStoreContext);
   if (!store) {
     throw new Error(
       "useFaceNameStore must be used within a FaceNameStoreProvider."

@@ -87,39 +87,55 @@ export default function BackgroundServicesSettingsScreen() {
   );
   const [error, setError] = useState<string | null>(null);
 
+  type StateLoadResult =
+    | { ok: true; state: views.BackgroundServicesState }
+    | { ok: false; error: string };
+
+  const fetchStates = useCallback(async (): Promise<StateLoadResult> => {
+    try {
+      const result = await backgroundServiceController.getStates();
+      if (result.ok) return { ok: true, state: result.value };
+      return {
+        ok: false,
+        error: result.message || "Impossible de charger l'etat des services.",
+      };
+    } catch (exception) {
+      return {
+        ok: false,
+        error:
+          exception instanceof Error
+            ? exception.message
+            : "Impossible de charger l'etat des services.",
+      };
+    }
+  }, [backgroundServiceController]);
+
+  const applyStates = useCallback((result: StateLoadResult) => {
+    if (result.ok) {
+      setStates(result.state);
+      setError(null);
+    } else {
+      setError(result.error);
+    }
+    setLoading(false);
+  }, []);
+
   const loadStates = useCallback(
     async (isRefresh = false) => {
       if (isRefresh) {
         setRefreshing(true);
+        setError(null);
       } else {
         setLoading(true);
       }
 
-      setError(null);
       try {
-        const result = await backgroundServiceController.getStates();
-        if (result.ok) {
-          setStates(result.value);
-        } else {
-          setError(
-            result.message || "Impossible de charger l'etat des services.",
-          );
-        }
-      } catch (exception) {
-        setError(
-          exception instanceof Error
-            ? exception.message
-            : "Impossible de charger l'etat des services.",
-        );
+        applyStates(await fetchStates());
       } finally {
-        if (isRefresh) {
-          setRefreshing(false);
-        } else {
-          setLoading(false);
-        }
+        if (isRefresh) setRefreshing(false);
       }
     },
-    [backgroundServiceController],
+    [applyStates, fetchStates],
   );
 
   const handleResetGalleryScan = useCallback(
@@ -150,8 +166,14 @@ export default function BackgroundServicesSettingsScreen() {
   );
 
   useEffect(() => {
-    loadStates();
-  }, [loadStates]);
+    let cancelled = false;
+    void fetchStates().then((result) => {
+      if (!cancelled) applyStates(result);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [applyStates, fetchStates]);
 
   if (loading) {
     return (
@@ -181,8 +203,8 @@ export default function BackgroundServicesSettingsScreen() {
       {sections.map((item) => (
         <View key={item.key} style={styles.card}>
           <Text style={styles.serviceTitle}>{item.title}</Text>
-          {item.lines.map((line, index) => (
-            <Text key={`${item.key}-${index}`} style={styles.stateLine}>
+          {item.lines.map((line) => (
+            <Text key={`${item.key}-${line}`} style={styles.stateLine}>
               {line}
             </Text>
           ))}

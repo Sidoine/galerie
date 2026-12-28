@@ -6,7 +6,7 @@ import {
 } from "../services/views";
 import { DirectoryVisibilityController } from "../services/services";
 import { action, computed, makeObservable } from "mobx";
-import { createContext, useContext, useMemo } from "react";
+import { createContext, use, useMemo } from "react";
 
 class DirectoryVisibilitiesStore {
   constructor(
@@ -101,14 +101,14 @@ export function DirectoryVisibilitiesStoreProvider({
   }, [apiClient, galleryId]);
 
   return (
-    <DirectoryVisibilitiesStoreContext.Provider value={store}>
+    <DirectoryVisibilitiesStoreContext value={store}>
       {children}
-    </DirectoryVisibilitiesStoreContext.Provider>
+    </DirectoryVisibilitiesStoreContext>
   );
 }
 
 export function useDirectoryVisibilitiesStore() {
-  const store = useContext(DirectoryVisibilitiesStoreContext);
+  const store = use(DirectoryVisibilitiesStoreContext);
   if (!store) {
     throw new Error(
       "useDirectoryVisibilitiesStore must be used within DirectoryVisibilitiesStoreProvider"

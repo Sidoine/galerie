@@ -1,7 +1,7 @@
 import React, {
   createContext,
   useCallback,
-  useContext,
+  use,
   useEffect,
   useMemo,
   useState,
@@ -40,26 +40,35 @@ export const SearchStoreProvider = observer(function SearchStoreProvider({
   );
 
   const gallery = galleryId ? galleriesStore.get(galleryId) : null;
-  const [summary, setSummary] = useState<SearchContainerFull | null>(null);
+  const [summaryState, setSummaryState] = useState<{
+    key: string;
+    value: SearchContainerFull | null;
+  } | null>(null);
+  const summaryKey =
+    galleryId && query?.trim() ? `${galleryId}:${query}` : null;
+  const summary =
+    summaryKey && summaryState?.key === summaryKey ? summaryState.value : null;
 
   useEffect(() => {
     let cancelled = false;
     if (!galleryId || !query || query.trim() === "") {
-      setSummary(null);
       return () => {
         cancelled = true;
       };
     }
 
-    setSummary(null);
+    const requestKey = `${galleryId}:${query}`;
 
     const loadSummary = async () => {
       const result = await searchService.getSummary(galleryId, query);
       if (cancelled) return;
       if (result?.ok) {
-        setSummary({ id: -Math.abs(galleryId) - 1, ...result.value });
+        setSummaryState({
+          key: requestKey,
+          value: { id: -Math.abs(galleryId) - 1, ...result.value },
+        });
       } else {
-        setSummary(null);
+        setSummaryState({ key: requestKey, value: null });
       }
     };
 
@@ -214,14 +223,14 @@ export const SearchStoreProvider = observer(function SearchStoreProvider({
   );
 
   return (
-    <SearchStoreContext.Provider value={searchStore}>
+    <SearchStoreContext value={searchStore}>
       {children}
-    </SearchStoreContext.Provider>
+    </SearchStoreContext>
   );
 });
 
 export function useSearchStore() {
-  const store = useContext(SearchStoreContext);
+  const store = use(SearchStoreContext);
   if (!store) {
     throw new Error(
       "useSearchStore must be used within a SearchStoreProvider."

@@ -28,15 +28,31 @@ export function GallerySearchBar() {
   );
   const router = useRouter();
 
-  const [query, setQuery] = useState("");
-  const [recentSearches, setRecentSearches] = useState<RecentSearch[]>([]);
+  const [queryState, setQueryState] = useState({ galleryId, value: "" });
+  const [recentSearchesState, setRecentSearchesState] = useState({
+    galleryId,
+    value: [] as RecentSearch[],
+  });
+  const query = queryState.galleryId === galleryId ? queryState.value : "";
+  const recentSearches =
+    recentSearchesState.galleryId === galleryId
+      ? recentSearchesState.value
+      : [];
+  const setQuery = useCallback(
+    (value: string) => setQueryState({ galleryId, value }),
+    [galleryId]
+  );
+  const setRecentSearches = useCallback(
+    (value: RecentSearch[]) => setRecentSearchesState({ galleryId, value }),
+    [galleryId]
+  );
   const [isFocused, setIsFocused] = useState(false);
-  const blurTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const blurTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearBlurTimeout = useCallback(() => {
-    if (blurTimeout.current) {
-      clearTimeout(blurTimeout.current);
-      blurTimeout.current = null;
+    if (blurTimeoutRef.current) {
+      clearTimeout(blurTimeoutRef.current);
+      blurTimeoutRef.current = null;
     }
   }, []);
 
@@ -63,7 +79,7 @@ export function GallerySearchBar() {
     } else {
       setRecentSearches([]);
     }
-  }, [galleryId, searchService]);
+  }, [galleryId, searchService, setRecentSearches]);
 
   const handleFocus = useCallback(() => {
     clearBlurTimeout();
@@ -73,7 +89,7 @@ export function GallerySearchBar() {
 
   const handleBlur = useCallback(() => {
     clearBlurTimeout();
-    blurTimeout.current = setTimeout(() => {
+    blurTimeoutRef.current = setTimeout(() => {
       setIsFocused(false);
     }, 150);
   }, [clearBlurTimeout]);
@@ -99,7 +115,14 @@ export function GallerySearchBar() {
         setRecentSearches(response.value);
       }
     },
-    [clearBlurTimeout, galleryId, handleSearch, searchService]
+    [
+      clearBlurTimeout,
+      galleryId,
+      handleSearch,
+      searchService,
+      setQuery,
+      setRecentSearches,
+    ]
   );
 
   const submit = useCallback(() => {
@@ -112,11 +135,6 @@ export function GallerySearchBar() {
     },
     [performSearch]
   );
-
-  useEffect(() => {
-    setQuery("");
-    setRecentSearches([]);
-  }, [galleryId]);
 
   useEffect(() => {
     return () => {

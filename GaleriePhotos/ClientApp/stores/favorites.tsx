@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo } from "react";
+import { createContext, useCallback, use, useMemo } from "react";
 import { observer } from "mobx-react-lite";
 import { Href, useRouter } from "expo-router";
 import { useApiClient } from "folke-service-helpers";
@@ -179,14 +179,14 @@ export const FavoritesStoreProvider = observer(function FavoritesStoreProvider({
   );
 
   return (
-    <FavoritesStoreContext.Provider value={favoritesStore}>
+    <FavoritesStoreContext value={favoritesStore}>
       {children}
-    </FavoritesStoreContext.Provider>
+    </FavoritesStoreContext>
   );
 });
 
 export function useFavoritesStore() {
-  const store = useContext(FavoritesStoreContext);
+  const store = use(FavoritesStoreContext);
   if (!store) {
     throw new Error(
       "useFavoritesStore must be used within a FavoritesStoreProvider."

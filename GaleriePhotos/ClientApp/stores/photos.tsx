@@ -2,7 +2,7 @@ import { MapLoader, useApiClient } from "folke-service-helpers";
 import { Photo, PhotoFull, PhotoPatch } from "../services/views";
 import { PhotoController } from "../services/services";
 import { action, makeObservable, observable } from "mobx";
-import { createContext, useContext, useMemo } from "react";
+import { createContext, use, useMemo } from "react";
 import { getBackendUrl } from "./config";
 
 class PhotosStore {
@@ -83,13 +83,13 @@ export function PhotosStoreProvider({
     return new PhotosStore(imageLoader, photoService);
   }, [apiClient]);
   return (
-    <PhotosStoreContext.Provider value={store}>
+    <PhotosStoreContext value={store}>
       {children}
-    </PhotosStoreContext.Provider>
+    </PhotosStoreContext>
   );
 }
 export function usePhotosStore() {
-  const store = useContext(PhotosStoreContext);
+  const store = use(PhotosStoreContext);
   if (!store) throw new Error("No PhotosStoreContext provided");
   return store;
 }

@@ -2,7 +2,7 @@ import * as SecureStore from "expo-secure-store";
 import {
   createContext,
   useCallback,
-  useContext,
+  use,
   useEffect,
   useState,
 } from "react";
@@ -252,7 +252,7 @@ export const AuthenticationStoreProvider = ({
   );
 
   return (
-    <AuthenticationContext.Provider
+    <AuthenticationContext
       value={{
         authenticated: !!token,
         clearCredentials,
@@ -271,12 +271,12 @@ export const AuthenticationStoreProvider = ({
       }}
     >
       {children}
-    </AuthenticationContext.Provider>
+    </AuthenticationContext>
   );
 };
 
 export function useAuthenticationStore() {
-  const context = useContext(AuthenticationContext);
+  const context = use(AuthenticationContext);
   if (!context) {
     throw new Error(
       "useAuthenticationStore must be used within an AuthenticationStoreProvider"

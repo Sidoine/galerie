@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { View, Text, StyleSheet, LayoutRectangle } from "react-native";
+import { observer } from "mobx-react-lite";
 import { Face } from "@/services/views";
 import { FaceController } from "@/services/face";
 import FaceSelector from "./face-selector";
@@ -20,7 +21,7 @@ interface ImageFacesProps {
  * Overlay des visages pour React Native.
  * On ne peut pas utiliser ResizeObserver; le parent doit fournir width/height calculés.
  */
-export default function ImageFaces({
+const ImageFaces = observer(function ImageFaces({
   photoId,
   visible,
   renderedLayout,
@@ -33,30 +34,57 @@ export default function ImageFaces({
     () => new FaceController(apiClient),
     [apiClient]
   );
+
+  if (!visible) return null;
+
+  return (
+    <VisibleImageFaces
+      key={`${directoriesStore.galleryId}:${photoId}`}
+      galleryId={directoriesStore.galleryId}
+      photoId={photoId}
+      renderedLayout={renderedLayout}
+      naturalWidth={naturalWidth}
+      naturalHeight={naturalHeight}
+      faceController={faceController}
+    />
+  );
+});
+
+function VisibleImageFaces({
+  photoId,
+  galleryId,
+  renderedLayout,
+  naturalWidth,
+  naturalHeight,
+  faceController,
+}: Omit<ImageFacesProps, "visible"> & {
+  galleryId: number;
+  faceController: FaceController;
+}) {
   const [faces, setFaces] = useState<Face[] | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Charger les visages quand visible passe à true ou photoId change
   useEffect(() => {
-    if (!visible) return;
     let cancelled = false;
-    setLoading(true);
-    setError(null);
     (async () => {
-      const result = await faceController.getFacesByPhoto(
-        directoriesStore.galleryId,
-        photoId
-      );
-      if (cancelled) return;
-      setLoading(false);
-      if (result.ok) setFaces(result.value);
-      else setError(result.message);
+      try {
+        const result = await faceController.getFacesByPhoto(galleryId, photoId);
+        if (cancelled) return;
+        setLoading(false);
+        if (result.ok) setFaces(result.value);
+        else setError(result.message);
+      } catch {
+        if (!cancelled) {
+          setLoading(false);
+          setError("Impossible de charger les visages");
+        }
+      }
     })();
     return () => {
       cancelled = true;
     };
-  }, [photoId, faceController, visible, directoriesStore.galleryId]);
+  }, [photoId, faceController, galleryId]);
 
   const naturalRatio = naturalWidth / naturalHeight;
   let leftOrigin = 0;
@@ -74,7 +102,6 @@ export default function ImageFaces({
     scale = renderedLayout.height / naturalHeight;
   }
 
-  if (!visible) return null;
   if (loading) {
     return (
       <View style={styles.statusBox}>
@@ -124,6 +151,8 @@ export default function ImageFaces({
     </View>
   );
 }
+
+export default ImageFaces;
 
 const styles = StyleSheet.create({
   statusBox: {
