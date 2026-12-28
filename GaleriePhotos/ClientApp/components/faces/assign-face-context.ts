@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react";
+import { createContext, use } from "react";
 import { Face } from "@/services/views";
 
 export interface AssignFaceContextValue {
@@ -10,7 +10,7 @@ export const AssignFaceContext = createContext<AssignFaceContextValue | null>(
 );
 
 export function useAssignFace(): AssignFaceContextValue {
-  const ctx = useContext(AssignFaceContext);
+  const ctx = use(AssignFaceContext);
   if (!ctx) throw new Error("AssignFaceContext non fourni");
   return ctx;
 }

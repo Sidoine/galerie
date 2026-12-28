@@ -1,7 +1,7 @@
 import { useApiClient, ValueLoader } from "folke-service-helpers";
 import { action, computed, makeObservable } from "mobx";
 import { User, GalleryMember } from "../services/views";
-import { createContext, useContext, useMemo } from "react";
+import { createContext, use, useMemo } from "react";
 import { useDirectoriesStore } from "./directories";
 import { GalleryMemberController } from "@/services/galleryMember";
 import { MeStore, useMeStore } from "./me";
@@ -97,14 +97,14 @@ export function MembersStoreProvider({
     );
   }, [apiClient, galleryId, meStore]);
   return (
-    <MembersStoreContext.Provider value={store}>
+    <MembersStoreContext value={store}>
       {children}
-    </MembersStoreContext.Provider>
+    </MembersStoreContext>
   );
 }
 
 export function useMembersStore() {
-  const store = useContext(MembersStoreContext);
+  const store = use(MembersStoreContext);
   if (!store) throw new Error("No MembersStoreContext provided");
   return store;
 }

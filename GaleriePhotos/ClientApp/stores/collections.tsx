@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo } from "react";
+import { createContext, useCallback, use, useMemo } from "react";
 import { observer } from "mobx-react-lite";
 import { Href, useRouter } from "expo-router";
 import { useApiClient } from "folke-service-helpers";
@@ -233,15 +233,15 @@ export const CollectionsStoreProvider = observer(
     );
 
     return (
-      <CollectionsStoreContext.Provider value={collectionsStore}>
+      <CollectionsStoreContext value={collectionsStore}>
         {children}
-      </CollectionsStoreContext.Provider>
+      </CollectionsStoreContext>
     );
   },
 );
 
 export const useCollectionsStore = () => {
-  const store = useContext(CollectionsStoreContext);
+  const store = use(CollectionsStoreContext);
   if (!store) {
     throw new Error(
       "useCollectionsStore must be used within CollectionsStoreProvider",

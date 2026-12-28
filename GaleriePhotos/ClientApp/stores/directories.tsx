@@ -7,7 +7,7 @@ import {
 } from "../services/views";
 import { DirectoryController } from "../services/services";
 import { action, makeObservable, observable, runInAction } from "mobx";
-import { createContext, useContext, useMemo } from "react";
+import { createContext, use, useMemo } from "react";
 
 class DirectoriesStore {
   isInError = false;
@@ -95,13 +95,13 @@ export function DirectoriesStoreProvider({
     );
   }, [apiClient, galleryId]);
   return (
-    <DirectoriesStoreContext.Provider value={store}>
+    <DirectoriesStoreContext value={store}>
       {children}
-    </DirectoriesStoreContext.Provider>
+    </DirectoriesStoreContext>
   );
 }
 export function useDirectoriesStore() {
-  const store = useContext(DirectoriesStoreContext);
+  const store = use(DirectoriesStoreContext);
   if (!store) throw new Error("No DirectoriesStoreContext provided");
   return store;
 }

@@ -2,7 +2,7 @@ import { SingletonLoader, useApiClient } from "folke-service-helpers";
 import { computed, action, makeObservable, observable } from "mobx";
 import { User, UserPatch, GalleryMember } from "../services/views";
 import { UserController } from "../services/user";
-import { createContext, useContext, useMemo } from "react";
+import { createContext, use, useMemo } from "react";
 
 export class UsersStore {
   memberships: GalleryMember[] | null = null;
@@ -49,14 +49,14 @@ export function UsersStoreProvider({
     );
   }, [apiClient]);
   return (
-    <UsersStoreContext.Provider value={store}>
+    <UsersStoreContext value={store}>
       {children}
-    </UsersStoreContext.Provider>
+    </UsersStoreContext>
   );
 }
 
 export function useUsersStore() {
-  const store = useContext(UsersStoreContext);
+  const store = use(UsersStoreContext);
   if (!store) throw new Error("No UsersStoreContext provided");
   return store;
 }

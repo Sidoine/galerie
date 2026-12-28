@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo } from "react";
+import { createContext, use, useMemo } from "react";
 import { observer } from "mobx-react-lite";
 import { useApiClient } from "folke-service-helpers";
 import { CollectionController } from "@/services/collection";
@@ -67,15 +67,15 @@ export const CollectionsListStoreProvider = observer(
     }, [galleryId, collectionController]);
 
     return (
-      <CollectionsListStoreContext.Provider value={store}>
+      <CollectionsListStoreContext value={store}>
         {children}
-      </CollectionsListStoreContext.Provider>
+      </CollectionsListStoreContext>
     );
   },
 );
 
 export const useCollectionsListStore = () => {
-  const store = useContext(CollectionsListStoreContext);
+  const store = use(CollectionsListStoreContext);
   if (!store) {
     throw new Error(
       "useCollectionsListStore must be used within CollectionsListStoreProvider",

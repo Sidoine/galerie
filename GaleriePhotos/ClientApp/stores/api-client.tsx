@@ -31,8 +31,8 @@ export function MyApiClientProvider({
     [authenticationStore]
   );
   return (
-    <ApiClientContext.Provider value={apiClient}>
+    <ApiClientContext value={apiClient}>
       {children}
-    </ApiClientContext.Provider>
+    </ApiClientContext>
   );
 }

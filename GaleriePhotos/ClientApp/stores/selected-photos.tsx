@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo } from "react";
+import { createContext, use, useMemo } from "react";
 import { makeObservable, observable, action } from "mobx";
 import { observer } from "mobx-react-lite";
 import { Photo } from "@/services/views";
@@ -92,15 +92,15 @@ export const SelectedPhotosStoreProvider = observer(
     const store = useMemo(() => new SelectedPhotosStore(), []);
 
     return (
-      <SelectedPhotosStoreContext.Provider value={store}>
+      <SelectedPhotosStoreContext value={store}>
         {children}
-      </SelectedPhotosStoreContext.Provider>
+      </SelectedPhotosStoreContext>
     );
   }
 );
 
 export function useSelectedPhotosStore() {
-  const store = useContext(SelectedPhotosStoreContext);
+  const store = use(SelectedPhotosStoreContext);
   if (!store) {
     throw new Error(
       "useSelectedPhotosStore must be used within a SelectedPhotosStoreProvider."

@@ -2,7 +2,7 @@ import { FaceController } from "@/services/face";
 import { FaceName, FaceNameFull, Photo } from "@/services/views";
 import { MapLoader, useApiClient, ValueLoader } from "folke-service-helpers";
 import { action, computed, makeObservable, runInAction } from "mobx";
-import { createContext, useContext, useMemo } from "react";
+import { createContext, use, useMemo } from "react";
 
 class FaceNamesStore {
   constructor(
@@ -119,14 +119,14 @@ export function FaceNamesStoreProvider({
   }, [apiClient, galleryId]);
 
   return (
-    <FaceNamesStoreContext.Provider value={store}>
+    <FaceNamesStoreContext value={store}>
       {children}
-    </FaceNamesStoreContext.Provider>
+    </FaceNamesStoreContext>
   );
 }
 
 export function useFaceNamesStore() {
-  const store = useContext(FaceNamesStoreContext);
+  const store = use(FaceNamesStoreContext);
   if (!store) {
     throw new Error(
       "useFaceNamesStore must be used within a FaceNamesStoreProvider."

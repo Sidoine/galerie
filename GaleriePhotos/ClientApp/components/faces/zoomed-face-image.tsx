@@ -19,34 +19,50 @@ export const ZoomedFaceImage = observer(function ZoomedFaceImage({
 }: {
   face: Face;
 }) {
-  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
   // Dimensions originales de l'image et conteneur pour calculer le zoom et le cadrage
-  const [imageSize, setImageSize] = useState<{
-    width: number;
-    height: number;
+  const [imageInfoState, setImageInfoState] = useState<{
+    publicId: string;
+    status: "loaded" | "failed";
+    size: { width: number; height: number } | null;
   } | null>(null);
   const [containerSize, setContainerSize] = useState<number | null>(null);
 
   const photoStore = usePhotosStore();
   const photo = photoStore.imageLoader.getValue(face.photoId);
-  useEffect(() => {
-    const directUrl = photo?.publicId
-      ? photoStore.getImage(photo.publicId)
+  const photoUrl = photo?.publicId ? photoStore.getImage(photo.publicId) : null;
+  const imageInfo =
+    photo?.publicId && imageInfoState?.publicId === photo.publicId
+      ? imageInfoState
       : null;
-    setPhotoUrl(directUrl);
-    setLoading(false);
-    if (directUrl) {
-      // Récupère la taille originale de l'image pour calculer la position du visage
-      Image.getSize(
-        directUrl,
-        (w, h) => setImageSize({ width: w, height: h }),
-        () => setImageSize(null)
-      );
-    } else {
-      setImageSize(null);
-    }
-  }, [face.photoId, photo?.publicId, photoStore]);
+  const imageSize = imageInfo?.size ?? null;
+  const loading = Boolean(photoUrl && !imageInfo);
+
+  useEffect(() => {
+    if (!photo?.publicId || !photoUrl) return;
+    let cancelled = false;
+    const publicId = photo.publicId;
+    // Récupère la taille originale pour calculer le zoom et le cadrage du visage.
+    Image.getSize(
+      photoUrl,
+      (width, height) => {
+        if (!cancelled) {
+          setImageInfoState({
+            publicId,
+            status: "loaded",
+            size: { width, height },
+          });
+        }
+      },
+      () => {
+        if (!cancelled) {
+          setImageInfoState({ publicId, status: "failed", size: null });
+        }
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [photo?.publicId, photoUrl]);
 
   // Calcul des styles dynamiques
   const { imageStyle, boxStyle } = useMemo<{

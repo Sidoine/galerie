@@ -48,6 +48,13 @@ export const CollectionAddModal = observer(function CollectionAddModal({
 
   const galleryId = galleryStore.galleryId;
 
+  const handleClose = useCallback(() => {
+    setSelectedCollectionId(null);
+    setCreateVisible(false);
+    setNewCollectionName("");
+    onClose();
+  }, [onClose]);
+
   const loadCollections = useCallback(async () => {
     setLoading(true);
     try {
@@ -69,11 +76,7 @@ export const CollectionAddModal = observer(function CollectionAddModal({
   }, [collectionService, galleryId]);
 
   useEffect(() => {
-    if (!visible) {
-      setSelectedCollectionId(null);
-      return;
-    }
-    void loadCollections();
+    if (visible) void loadCollections();
   }, [visible, loadCollections]);
 
   const handleCreateCollection = useCallback(async () => {
@@ -146,14 +149,14 @@ export const CollectionAddModal = observer(function CollectionAddModal({
           addedCount > 1 ? "s" : ""
         } à la collection`,
       );
-      onClose();
+      handleClose();
     } catch (error) {
       console.error("Error adding photos to collection:", error);
       Alert.alert("Erreur", "Impossible d'ajouter les photos à la collection");
     } finally {
       setSubmitting(false);
     }
-  }, [collectionService, galleryId, onClose, photoIds, selectedCollectionId]);
+  }, [collectionService, galleryId, handleClose, photoIds, selectedCollectionId]);
 
   const renderCollectionItem = ({ item }: { item: PhotoCollection }) => {
     const isSelected = selectedCollectionId === item.id;
@@ -198,16 +201,16 @@ export const CollectionAddModal = observer(function CollectionAddModal({
         visible={visible}
         transparent
         animationType="slide"
-        onRequestClose={onClose}
+        onRequestClose={handleClose}
       >
-        <Pressable style={styles.overlay} onPress={onClose}>
+        <Pressable style={styles.overlay} onPress={handleClose}>
           <Pressable
             style={styles.modalContent}
             onPress={(e) => e.stopPropagation()}
           >
             <View style={styles.header}>
               <Text style={styles.title}>Ajouter à une collection</Text>
-              <TouchableOpacity onPress={onClose} accessibilityLabel="Fermer">
+              <TouchableOpacity onPress={handleClose} accessibilityLabel="Fermer">
                 <MaterialIcons name="close" size={24} color="#666" />
               </TouchableOpacity>
             </View>
@@ -254,7 +257,7 @@ export const CollectionAddModal = observer(function CollectionAddModal({
             <View style={styles.actions}>
               <TouchableOpacity
                 style={styles.cancelButton}
-                onPress={onClose}
+                onPress={handleClose}
                 accessibilityRole="button"
               >
                 <Text style={styles.cancelButtonText}>Annuler</Text>

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -28,6 +28,20 @@ export const ImageDetails = observer(function ImageDetails({
   open,
   onClose,
 }: ImageDetailsProps) {
+  if (!open) return null;
+  return (
+    <ImageDetailsPanel
+      key={image.id}
+      image={image}
+      onClose={onClose}
+    />
+  );
+});
+
+const ImageDetailsPanel = observer(function ImageDetailsPanel({
+  image,
+  onClose,
+}: Omit<ImageDetailsProps, "open">) {
   const photosStore = usePhotosStore();
   const [editingDescription, setEditingDescription] = useState(false);
   const [descriptionDraft, setDescriptionDraft] = useState(
@@ -79,28 +93,6 @@ export const ImageDetails = observer(function ImageDetails({
       image.isFavorite,
     ],
   );
-
-  useEffect(() => {
-    if (!editingDescription) {
-      setDescriptionDraft(image.description ?? "");
-    }
-  }, [image.description, editingDescription]);
-
-  useEffect(() => {
-    if (!open) {
-      setEditingDescription(false);
-      setDescriptionDraft(image.description ?? "");
-      setSavingDescription(false);
-      setDescriptionError(null);
-      setDateModalVisible(false);
-      setLocationModalVisible(false);
-    }
-  }, [open, image.description]);
-
-  useEffect(() => {
-    setDateModalVisible(false);
-    setLocationModalVisible(false);
-  }, [image.id]);
 
   const handleStartEditing = useCallback(() => {
     setDescriptionDraft(image.description ?? "");
@@ -157,7 +149,6 @@ export const ImageDetails = observer(function ImageDetails({
     setLocationModalVisible(false);
   }, []);
 
-  if (!open) return null;
   return (
     <View style={styles.overlay}>
       <View style={styles.panel}>

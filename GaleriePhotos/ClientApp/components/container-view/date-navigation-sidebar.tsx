@@ -60,7 +60,7 @@ export const DateNavigationSidebar = observer(function DateNavigationSidebar({
   firstVisibleDate,
 }: DateNavigationSidebarProps) {
   const scrollViewRef = useRef<ScrollView>(null);
-  const dateItemRefs = useRef<Map<string, View>>(new Map());
+  const dateItemRefsRef = useRef<Map<string, View>>(new Map());
 
   const handleDatePress = useCallback(
     (dateJump: DateJump) => {
@@ -124,7 +124,7 @@ export const DateNavigationSidebar = observer(function DateNavigationSidebar({
               key={dateJump.date}
               ref={(ref) => {
                 if (ref) {
-                  dateItemRefs.current.set(
+                  dateItemRefsRef.current.set(
                     dateJump.date,
                     ref as unknown as View
                   );

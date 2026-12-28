@@ -25,6 +25,7 @@ const DirectoryVisibilitySettings = observer(() => {
     visibility?: GalleryDirectoryVisibility;
     open: boolean;
   }>({ open: false });
+  const [editSession, setEditSession] = useState(0);
   const [deleteDialog, setDeleteDialog] = useState<{
     visibility?: GalleryDirectoryVisibility;
     open: boolean;
@@ -34,10 +35,15 @@ const DirectoryVisibilitySettings = observer(() => {
 
   const visibilities = store.visibilities;
 
-  const handleCreate = useCallback(() => setEditDialog({ open: true }), []);
+  const handleCreate = useCallback(() => {
+    setEditSession((session) => session + 1);
+    setEditDialog({ open: true });
+  }, []);
   const handleEdit = useCallback(
-    (visibility: GalleryDirectoryVisibility) =>
-      setEditDialog({ visibility, open: true }),
+    (visibility: GalleryDirectoryVisibility) => {
+      setEditSession((session) => session + 1);
+      setEditDialog({ visibility, open: true });
+    },
     []
   );
   const handleDelete = useCallback(
@@ -153,6 +159,7 @@ const DirectoryVisibilitySettings = observer(() => {
       </ScrollView>
 
       <EditVisibilityModal
+        key={editSession}
         open={editDialog.open}
         visibility={editDialog.visibility}
         visibilities={visibilities}
@@ -195,22 +202,10 @@ const EditVisibilityModal = ({
   onSubmit,
   loading,
 }: EditVisibilityModalProps) => {
-  const [name, setName] = useState("");
-  const [icon, setIcon] = useState("");
-  const [value, setValue] = useState(1);
+  const [name, setName] = useState(visibility?.name ?? "");
+  const [icon, setIcon] = useState(visibility?.icon ?? "");
+  const [value, setValue] = useState(visibility?.value ?? 1);
   const powerValues = useMemo(() => [1, 2, 4, 8, 16, 32, 64, 128, 256], []);
-
-  React.useEffect(() => {
-    if (visibility) {
-      setName(visibility.name);
-      setIcon(visibility.icon);
-      setValue(visibility.value);
-    } else {
-      setName("");
-      setIcon("");
-      setValue(1);
-    }
-  }, [visibility, open]);
 
   const usedValues = useMemo(
     () =>

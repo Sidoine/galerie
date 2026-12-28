@@ -96,7 +96,7 @@ export const DirectoryView = observer(function DirectoryView({
     AppState.currentState === "active",
   );
   const listRef = useRef<FlashListRef<DirectoryFlatListItem> | null>(null);
-  const shouldRestoreScroll = useRef(false);
+  const shouldRestoreScrollRef = useRef(false);
 
   // Date navigation sidebar state
   const [showDateNavigation, setShowDateNavigation] = useState(false);
@@ -442,11 +442,11 @@ export const DirectoryView = observer(function DirectoryView({
 
   useEffect(() => {
     const needsRestore =
-      shouldRestoreScroll.current || paginatedStore.pendingScrollRestoration;
+      shouldRestoreScrollRef.current || paginatedStore.pendingScrollRestoration;
 
     if (!isFocused) {
       if (paginatedStore.lastScrollOffset > 0) {
-        shouldRestoreScroll.current = true;
+        shouldRestoreScrollRef.current = true;
       }
       return;
     }
@@ -465,7 +465,7 @@ export const DirectoryView = observer(function DirectoryView({
 
     const offset = paginatedStore.lastScrollOffset;
     if (offset <= 0) {
-      shouldRestoreScroll.current = false;
+      shouldRestoreScrollRef.current = false;
       if (paginatedStore.pendingScrollRestoration) {
         paginatedStore.clearScrollRestoration();
       }
@@ -474,7 +474,7 @@ export const DirectoryView = observer(function DirectoryView({
 
     const raf = requestAnimationFrame(() => {
       listRef.current?.scrollToOffset({ offset, animated: false });
-      shouldRestoreScroll.current = false;
+      shouldRestoreScrollRef.current = false;
       if (paginatedStore.pendingScrollRestoration) {
         paginatedStore.clearScrollRestoration();
       }

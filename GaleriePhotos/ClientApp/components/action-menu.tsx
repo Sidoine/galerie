@@ -40,9 +40,9 @@ export const ActionMenu: React.FC<ActionMenuProps> = ({
       <Pressable style={styles.overlay} onPress={onClose}>
         <Animated.View style={[styles.light, { minWidth }]}>
           <Pressable onPress={(e) => e.stopPropagation()}>
-            {items.map((item, idx) => (
+            {items.map((item) => (
               <TouchableOpacity
-                key={idx}
+                key={item.testID ?? item.label}
                 style={styles.item}
                 onPress={() => {
                   onClose();

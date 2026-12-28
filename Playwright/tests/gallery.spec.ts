@@ -296,7 +296,7 @@ test.describe("Gallery page", () => {
     expect(scrollDelta).toBeLessThanOrEqual(5);
   });
 
-  test.skip("keeps child album context after closing a photo", async ({ page }) => {
+  test("keeps child album context after closing a photo", async ({ page }) => {
     await page.goto(`/gallery/${galleryId}`);
 
     const drawerToggle = page
@@ -322,27 +322,18 @@ test.describe("Gallery page", () => {
     await expect(albumsEntry).toBeVisible();
     await albumsEntry.click();
 
-    await page.waitForURL(`**/gallery/${galleryId}/directory`);
-
-    // Wait a bit for the directory page to render
-    await page.waitForTimeout(1000);
+    await expect(page).toHaveURL(
+      new RegExp(`/gallery/${galleryId}/directory(?:/index)?(?:\\?.*)?$`)
+    );
 
     const childAlbumLink = page
       .locator(`a[href*="/directory/${childDirectoryId}"]`)
       .first();
-    await expect(childAlbumLink).toBeVisible({ timeout: 15000 });
+    await expect(childAlbumLink).toBeVisible();
     await childAlbumLink.click();
 
-    await page.waitForURL(
+    await expect(page).toHaveURL(
       new RegExp(`/gallery/${galleryId}/directory/${childDirectoryId}(\\?.*)?$`)
-    );
-
-    await page.waitForResponse(
-      (response) =>
-        response
-          .url()
-          .includes(`/api/directories/${childDirectoryId}/photos`) &&
-        response.request().method() === "GET"
     );
 
     const firstPhotoId = childDirectoryPhotos[0]!.id;
@@ -355,8 +346,10 @@ test.describe("Gallery page", () => {
     await expect(firstPhotoLink).toBeVisible();
     await firstPhotoLink.click();
 
-    await page.waitForURL(
-      `**/gallery/${galleryId}/directory/${childDirectoryId}/photos/${firstPhotoId}?order=date-asc`
+    await expect(page).toHaveURL(
+      new RegExp(
+        `/gallery/${galleryId}/directory/${childDirectoryId}/photos/${firstPhotoId}\\?order=date-asc$`
+      )
     );
 
     const closeButton = page.getByRole("button", {

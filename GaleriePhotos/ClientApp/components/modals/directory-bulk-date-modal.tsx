@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -32,29 +32,23 @@ export const DirectoryBulkDateModal = observer(function DirectoryBulkDateModal({
 }: DirectoryBulkDateModalProps) {
   const [dateString, setDateString] = useState("");
   const [loading, setLoading] = useState(false);
-  const [suggestedDate, setSuggestedDate] = useState<string | null>(null);
   const apiClient = useApiClient();
   const photosStore = usePhotosStore();
   // const directoriesStore = useDirectoriesStore();
 
-  useEffect(() => {
-    if (visible) {
-      // On tente d'extraire une date depuis le chemin (directoryPath) si fourni
-      const dateMatch = directoryPath.match(
-        /(\d{4})[-_/]?(\d{2})[-_/]?(\d{2})?/
-      );
-      if (dateMatch) {
-        const [, year, month, day] = dateMatch;
-        const formattedDate = `${year}-${month}-${day ?? 1}`;
-        setSuggestedDate(formattedDate);
-      } else {
-        setSuggestedDate(null);
-      }
-    } else {
-      setDateString("");
-      setSuggestedDate(null);
-    }
-  }, [visible, directoryPath]);
+  const suggestedDate = useMemo(() => {
+    if (!visible) return null;
+    const dateMatch = directoryPath.match(/(\d{4})[-_/]?(\d{2})[-_/]?(\d{2})?/);
+    if (!dateMatch) return null;
+    const [, year, month, day] = dateMatch;
+    return `${year}-${month}-${day ?? 1}`;
+  }, [directoryPath, visible]);
+
+  const handleClose = () => {
+    setDateString("");
+    setLoading(false);
+    onClose();
+  };
 
   const handleSave = async () => {
     if (!dateString.trim()) {
@@ -88,11 +82,8 @@ export const DirectoryBulkDateModal = observer(function DirectoryBulkDateModal({
           "Succès",
           "La date des photos sélectionnées a été mise à jour"
         );
-        onClose();
+        handleClose();
         photosStore.clearCache();
-        // Reset form
-        setDateString("");
-        setSuggestedDate(null);
       } else {
         Alert.alert("Erreur", "Impossible de mettre à jour les dates");
       }
@@ -104,7 +95,7 @@ export const DirectoryBulkDateModal = observer(function DirectoryBulkDateModal({
     }
   };
 
-  const useSuggestedDate = () => {
+  const handleUseSuggestedDate = () => {
     if (suggestedDate) {
       setDateString(suggestedDate);
     }
@@ -115,9 +106,9 @@ export const DirectoryBulkDateModal = observer(function DirectoryBulkDateModal({
       visible={visible}
       transparent
       animationType="fade"
-      onRequestClose={onClose}
+      onRequestClose={handleClose}
     >
-      <Pressable style={styles.modalBackdrop} onPress={onClose}>
+      <Pressable style={styles.modalBackdrop} onPress={handleClose}>
         <Pressable style={styles.modal} onPress={(e) => e.stopPropagation()}>
           <Text style={styles.modalTitle}>
             Modifier la date de {photoIds.length} photo
@@ -137,7 +128,7 @@ export const DirectoryBulkDateModal = observer(function DirectoryBulkDateModal({
               </Text>
               <TouchableOpacity
                 style={styles.suggestionButton}
-                onPress={useSuggestedDate}
+                onPress={handleUseSuggestedDate}
               >
                 <Text style={styles.suggestionButtonText}>{suggestedDate}</Text>
               </TouchableOpacity>
@@ -158,7 +149,7 @@ export const DirectoryBulkDateModal = observer(function DirectoryBulkDateModal({
           <View style={styles.buttonRow}>
             <TouchableOpacity
               style={[styles.button, styles.cancelButton]}
-              onPress={onClose}
+              onPress={handleClose}
               disabled={loading}
             >
               <Text style={styles.cancelButtonText}>Annuler</Text>

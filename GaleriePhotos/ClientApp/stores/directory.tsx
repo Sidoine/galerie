@@ -1,5 +1,5 @@
 import { BreadCrumb, PhotoContainerStore } from "./photo-container";
-import { createContext, useCallback, useContext, useMemo } from "react";
+import { createContext, useCallback, use, useMemo } from "react";
 import { Href, useRouter } from "expo-router";
 import { useDirectoriesStore } from "./directories";
 import { observer } from "mobx-react-lite";
@@ -292,14 +292,14 @@ export const DirectoryStoreProvider = observer(function DirectoryStoreProvider({
   );
 
   return (
-    <DirectoryStoreContext.Provider value={directoryStore}>
+    <DirectoryStoreContext value={directoryStore}>
       {children}
-    </DirectoryStoreContext.Provider>
+    </DirectoryStoreContext>
   );
 });
 
 export function useDirectoryStore() {
-  const store = useContext(DirectoryStoreContext);
+  const store = use(DirectoryStoreContext);
   if (!store) {
     throw new Error(
       "useDirectoryStore must be used within a DirectoryStoreProvider."

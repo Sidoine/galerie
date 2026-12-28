@@ -35,9 +35,9 @@ export const DateJumpList = observer(function DateJumpList({
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
       >
-        {dateJumps.map((jump, index) => (
+        {dateJumps.map((jump) => (
           <TouchableOpacity
-            key={`${jump.date}-${index}`}
+            key={jump.date}
             style={styles.jumpItem}
             onPress={() => handlePress(jump.date)}
             activeOpacity={0.7}

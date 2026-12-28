@@ -21,6 +21,22 @@ interface Props {
   required?: boolean;
 }
 
+type Repository = {
+  id: string;
+  name: string;
+  permission: string;
+  encrypted: boolean;
+  owner: string;
+  size: number;
+};
+
+type RepositoryState = {
+  key: string;
+  status: "loading" | "loaded" | "failed";
+  repositories: Repository[];
+  error: string | null;
+};
+
 export function SeafileRepositorySelect({
   label,
   value,
@@ -35,38 +51,80 @@ export function SeafileRepositorySelect({
     () => new GalleryController(apiClient),
     [apiClient]
   );
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [repositories, setRepositories] = useState<
-    {
-      id: string;
-      name: string;
-      permission: string;
-      encrypted: boolean;
-      owner: string;
-      size: number;
-    }[]
-  >([]);
+  const [repositoryState, setRepositoryState] =
+    useState<RepositoryState | null>(null);
+  const requestKey = `${serverUrl}:${apiKey}`;
+  const currentState =
+    repositoryState?.key === requestKey ? repositoryState : null;
+  const loading = Boolean(
+    apiKey &&
+      serverUrl &&
+      currentState?.status !== "loaded" &&
+      currentState?.status !== "failed",
+  );
+  const error = currentState?.status === "failed" ? currentState.error : null;
+  const repositories = currentState?.repositories ?? [];
 
-  const load = useCallback(async () => {
-    if (!apiKey || !serverUrl) return;
-    setLoading(true);
-    setError(null);
-    const response = await galleryController.getSeafileRepositories({
-      apiKey,
-      serverUrl,
-    });
-    if (response.ok) {
-      setRepositories(response.value.repositories);
-    } else {
-      setError(response.message || "Erreur lors du chargement");
-    }
-    setLoading(false);
-  }, [apiKey, serverUrl, galleryController]);
+  const fetchRepositories = useCallback(
+    async (): Promise<RepositoryState | null> => {
+      if (!apiKey || !serverUrl) return null;
+      try {
+        const response = await galleryController.getSeafileRepositories({
+          apiKey,
+          serverUrl,
+        });
+        if (response.ok) {
+          return {
+            key: requestKey,
+            status: "loaded",
+            repositories: response.value.repositories,
+            error: null,
+          };
+        }
+        return {
+          key: requestKey,
+          status: "failed",
+          repositories: [],
+          error: response.message || "Erreur lors du chargement",
+        };
+      } catch (loadError) {
+        return {
+          key: requestKey,
+          status: "failed",
+          repositories: [],
+          error:
+            loadError instanceof Error
+              ? loadError.message
+              : "Erreur lors du chargement",
+        };
+      }
+    },
+    [apiKey, serverUrl, galleryController, requestKey],
+  );
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let cancelled = false;
+    void fetchRepositories().then((result) => {
+      if (!cancelled && result) setRepositoryState(result);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchRepositories]);
+
+  const handleRefresh = useCallback(() => {
+    if (!apiKey || !serverUrl) return;
+    setRepositoryState((previous) => ({
+      key: requestKey,
+      status: "loading",
+      repositories:
+        previous?.key === requestKey ? previous.repositories : [],
+      error: null,
+    }));
+    void fetchRepositories().then((result) => {
+      if (result) setRepositoryState(result);
+    });
+  }, [apiKey, fetchRepositories, requestKey, serverUrl]);
 
   const [pickerOpen, setPickerOpen] = useState(false);
   const handleSelect = (id: string) => {
@@ -104,7 +162,7 @@ export function SeafileRepositorySelect({
             (loading || !apiKey || !serverUrl) && styles.disabled,
           ]}
           disabled={loading || !apiKey || !serverUrl}
-          onPress={load}
+          onPress={handleRefresh}
         >
           {loading ? (
             <ActivityIndicator color="#fff" />

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo } from "react";
+import { createContext, useCallback, use, useMemo } from "react";
 import { observer } from "mobx-react-lite";
 import { Href, useRouter } from "expo-router";
 import {
@@ -152,14 +152,14 @@ export const GalleryStoreProvider = observer(function GalleryStoreProvider({
   );
 
   return (
-    <GalleryStoreContext.Provider value={galleryStore}>
+    <GalleryStoreContext value={galleryStore}>
       {children}
-    </GalleryStoreContext.Provider>
+    </GalleryStoreContext>
   );
 });
 
 export function useGalleryStore() {
-  const store = useContext(GalleryStoreContext);
+  const store = use(GalleryStoreContext);
   if (!store)
     throw new Error(
       "useGalleryStore must be used within a GalleryStoreProvider."

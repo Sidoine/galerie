@@ -106,7 +106,7 @@ export const SuggestedFaces = observer(function SuggestedFaces({
   if (!membersStore.administrator) return null;
 
   return (
-    <AssignFaceContext.Provider value={assignContextValue}>
+    <AssignFaceContext value={assignContextValue}>
       <View style={styles.container}>
         <View style={styles.headerRow}>
           <Text style={styles.title}>Visages suggérés</Text>
@@ -207,7 +207,7 @@ export const SuggestedFaces = observer(function SuggestedFaces({
         </Modal>
         {rejectError && <Text style={styles.error}>{rejectError}</Text>}
       </View>
-    </AssignFaceContext.Provider>
+    </AssignFaceContext>
   );
 });
 
