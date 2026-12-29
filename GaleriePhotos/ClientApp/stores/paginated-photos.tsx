@@ -4,6 +4,7 @@ import {
   action,
   runInAction,
   computed,
+  observableShallow,
 } from "mobx";
 import { Photo } from "@/services/views";
 
@@ -47,7 +48,7 @@ export class PaginatedPhotosStore {
     sortOrder: "asc" | "desc" = "desc"
   ) {
     makeObservable<typeof this, "addPhotos" | "addPhotosBefore">(this, {
-      photos: observable.shallow,
+      photos: observableShallow,
       isLoading: observable,
       isLoadingBefore: observable,
       hasMore: observable,
