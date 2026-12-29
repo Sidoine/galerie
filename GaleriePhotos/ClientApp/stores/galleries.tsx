@@ -1,4 +1,4 @@
-import { action, makeObservable, observable } from "mobx";
+import { action, makeObservable, observable, observableRef } from "mobx";
 import { Gallery, GalleryFull } from "../services/views";
 import { MeController } from "../services/me";
 import { createContext, use, useMemo } from "react";
@@ -14,7 +14,7 @@ class GalleriesStore {
     private galleryService: GalleryController
   ) {
     makeObservable(this, {
-      memberships: observable.ref,
+      memberships: observableRef,
       loading: observable,
       setResult: action,
       load: action,

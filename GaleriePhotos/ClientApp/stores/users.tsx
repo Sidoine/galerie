@@ -1,5 +1,5 @@
 import { SingletonLoader, useApiClient } from "folke-service-helpers";
-import { computed, action, makeObservable, observable } from "mobx";
+import { computed, action, makeObservable, observable, observableRef } from "mobx";
 import { User, UserPatch, GalleryMember } from "../services/views";
 import { UserController } from "../services/user";
 import { createContext, use, useMemo } from "react";
@@ -13,7 +13,7 @@ export class UsersStore {
     private userService: UserController
   ) {
     makeObservable(this, {
-      memberships: observable.ref,
+      memberships: observableRef,
       loadingMemberships: observable,
       patch: action,
       users: computed,

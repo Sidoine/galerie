@@ -6393,15 +6393,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"folke-service-helpers@npm:^3.7.3":
-  version: 3.7.3
-  resolution: "folke-service-helpers@npm:3.7.3"
+"folke-service-helpers@npm:^3.7.4":
+  version: 3.7.4
+  resolution: "folke-service-helpers@npm:3.7.4"
   peerDependencies:
-    mobx: ^6.13.5
+    mobx: ^6.13.5 || ^7.0.0
     mobx-react-lite: ^4.1.0 || ^5.1.4
     react: ^19.0.0
     react-dom: ^19.0.0
-  checksum: 10c0/1931a5d0e3fed281cfae15fa988c33e3aafb3d82c41344be4173c55538c408e6868787073ba3576721069b1c7248d4cbc83b3c4466bd57b7d4ad28b69fb49682
+  checksum: 10c0/23c7d070176a9894103c62ac3769a192ae4b96577cb77060d259991f38a63003bd7a30d539facc1d9ff55e2a7e1715ffe73f47320cd7e26ebf9be7bfcc75e625
   languageName: node
   linkType: hard
 
@@ -6461,10 +6461,10 @@ __metadata:
     expo-system-ui: "npm:~58.0.7"
     expo-video: "npm:~57.0.2"
     expo-web-browser: "npm:~57.0.2"
-    folke-service-helpers: "npm:^3.7.3"
+    folke-service-helpers: "npm:^3.7.4"
     leaflet: "npm:^1.9.4"
-    mobx: "npm:^6.16.1"
-    mobx-react-lite: "npm:^4.1.0"
+    mobx: "npm:^7.1.9"
+    mobx-react-lite: "npm:^5.1.4"
     react: "npm:19.3.1"
     react-dom: "npm:19.3.1"
     react-leaflet: "npm:^5.0.0"
@@ -7437,27 +7437,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"mobx-react-lite@npm:^4.1.0":
-  version: 4.1.1
-  resolution: "mobx-react-lite@npm:4.1.1"
-  dependencies:
-    use-sync-external-store: "npm:^1.4.0"
+"mobx-react-lite@npm:^5.1.4":
+  version: 5.1.4
+  resolution: "mobx-react-lite@npm:5.1.4"
   peerDependencies:
-    mobx: ^6.9.0
-    react: ^16.8.0 || ^17 || ^18 || ^19
-  peerDependenciesMeta:
-    react-dom:
-      optional: true
-    react-native:
-      optional: true
-  checksum: 10c0/296b29487dc9fae7b7dd8eb39454d980fcfe59bf4c160ac911faa55469f9ebe2953661efca588f6d7929a2b071f234c7c4d717beaf5819d548be9b58c39874f1
+    mobx: ^7.0.0
+    react: ^18 || ^19
+  checksum: 10c0/64f7cba0d9621adf9d6234a54efc6cb02f2ada1c2a68a99dc4cfd8cd19e4400ce6544f18e7a1c178ef48c8f716d8e658a09508ed5e6ca96c5698225873cfd881
   languageName: node
   linkType: hard
 
-"mobx@npm:^6.16.1":
-  version: 6.16.1
-  resolution: "mobx@npm:6.16.1"
-  checksum: 10c0/8450dab51fa133c9dde9f6c9b42cdc9f16c70cf2b989acc25b2cf2c66948def053ad3f1fdfc3bc256ece394e607e9c15dbfe88792ffa81a041e2ec92ae268cdb
+"mobx@npm:^7.1.9":
+  version: 7.1.9
+  resolution: "mobx@npm:7.1.9"
+  checksum: 10c0/276ba2c06c7286b03c0d027642a7cede3691462da246bca34a26ab133fd024763ba370c30876ae06eb0005f9ab4d87808da684dee4e50df1fc66194f5629fc05
   languageName: node
   linkType: hard
 
@@ -9084,15 +9077,6 @@ __metadata:
     "@types/react":
       optional: true
   checksum: 10c0/161599bf921cfaa41c85d2b01c871975ee99260f3e874c2d41c05890d41170297bdcf314bc5185e7a700de2034ac5b888e3efc8e9f35724f4918f53538d717c9
-  languageName: node
-  linkType: hard
-
-"use-sync-external-store@npm:^1.4.0":
-  version: 1.6.0
-  resolution: "use-sync-external-store@npm:1.6.0"
-  peerDependencies:
-    react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-  checksum: 10c0/35e1179f872a53227bdf8a827f7911da4c37c0f4091c29b76b1e32473d1670ebe7bcd880b808b7549ba9a5605c233350f800ffab963ee4a4ee346ee983b6019b
   languageName: node
   linkType: hard
 
