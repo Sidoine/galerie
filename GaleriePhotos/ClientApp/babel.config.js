@@ -3,9 +3,6 @@ module.exports = function (api) {
 
   return {
     presets: [["expo/internal/babel-preset", { worklets: false }]],
-    plugins: [
-      ["mobx-react-plugin/babel", { flow: false }],
-      ["react-native-worklets/plugin", { disableSourceMaps: true }],
-    ],
+    plugins: [["react-native-worklets/plugin", { disableSourceMaps: true }]],
   };
 };
