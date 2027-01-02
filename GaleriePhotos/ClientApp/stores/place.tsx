@@ -19,10 +19,12 @@ const PlaceStoreContext = createContext<PhotoContainerStore | null>(null);
 export const PlaceStoreProvider = observer(function PlaceStoreProvider({
   children,
   placeId,
+  loadCountries = false,
   order = "date-asc",
 }: {
   children: React.ReactNode;
   placeId: number | undefined;
+  loadCountries?: boolean;
   order?: "date-asc" | "date-desc";
 }) {
   const router = useRouter();
@@ -70,8 +72,10 @@ export const PlaceStoreProvider = observer(function PlaceStoreProvider({
     } else {
       containersList = emptyPhotoContainer;
     }
-  } else {
+  } else if (loadCountries) {
     containersList = placesStore.countries;
+  } else {
+    containersList = emptyPhotoContainer;
   }
 
   const getChildContainerLink = useCallback(

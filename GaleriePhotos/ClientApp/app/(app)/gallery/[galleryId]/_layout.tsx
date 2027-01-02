@@ -1,6 +1,10 @@
 import { Drawer } from "expo-router/drawer";
 import { DirectoriesStoreProvider } from "@/stores/directories";
-import { useGlobalSearchParams, useLocalSearchParams } from "expo-router";
+import {
+  useGlobalSearchParams,
+  useLocalSearchParams,
+  usePathname,
+} from "expo-router";
 import { MembersStoreProvider, useMembersStore } from "@/stores/members";
 import { MeStoreProvider } from "@/stores/me";
 import { DirectoryVisibilitiesStoreProvider } from "@/stores/directory-visibilities";
@@ -322,6 +326,7 @@ const GalleryLayoutContent = observer(function LayoutContent() {
 });
 
 export default function GalleryLayout() {
+  const pathname = usePathname();
   const { directoryId, order, faceNameId, placeId, query } =
     useGlobalSearchParams<{
       directoryId?: string;
@@ -371,6 +376,7 @@ export default function GalleryLayout() {
                             >
                               <PlaceStoreProvider
                                 placeId={parseOptionalId(placeId)}
+                                loadCountries={pathname.endsWith("/places")}
                                 order={order}
                               >
                                 <SearchStoreProvider
