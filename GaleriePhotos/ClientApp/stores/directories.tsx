@@ -1,4 +1,5 @@
-import { MapLoader, useApiClient } from "folke-service-helpers";
+import { useApiClient } from "folke-service-helpers";
+import { MapLoader } from "./map-loader";
 import {
   Directory,
   Photo,

@@ -1,4 +1,5 @@
-import { MapLoader, useApiClient } from "folke-service-helpers";
+import { useApiClient } from "folke-service-helpers";
+import { MapLoader } from "./map-loader";
 import { Photo, PhotoFull, PhotoPatch } from "../services/views";
 import { PhotoController } from "../services/services";
 import { action, makeObservable, observable } from "mobx";

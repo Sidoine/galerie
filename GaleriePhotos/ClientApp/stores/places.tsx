@@ -6,7 +6,8 @@ import {
 } from "../services/views";
 import { PlaceController } from "../services/place";
 import { createContext, use, useMemo } from "react";
-import { MapLoader, useApiClient, ValueLoader } from "folke-service-helpers";
+import { useApiClient, ValueLoader } from "folke-service-helpers";
+import { MapLoader } from "./map-loader";
 
 class PlacesStore {
   constructor(

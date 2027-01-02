@@ -2,7 +2,8 @@ import { action, makeObservable, observable, observableRef } from "mobx";
 import { Gallery, GalleryFull } from "../services/views";
 import { MeController } from "../services/me";
 import { createContext, use, useMemo } from "react";
-import { MapLoader, useApiClient } from "folke-service-helpers";
+import { useApiClient } from "folke-service-helpers";
+import { MapLoader } from "./map-loader";
 import { GalleryController } from "@/services/gallery";
 
 class GalleriesStore {
@@ -23,6 +24,7 @@ class GalleriesStore {
   }
 
   get(id: number) {
+    if (!Number.isSafeInteger(id) || id <= 0) return null;
     return this.galleryLoader.getValue(id);
   }
 

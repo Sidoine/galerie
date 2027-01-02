@@ -1,6 +1,7 @@
 import { FaceController } from "@/services/face";
 import { FaceName, FaceNameFull, Photo } from "@/services/views";
-import { MapLoader, useApiClient, ValueLoader } from "folke-service-helpers";
+import { useApiClient, ValueLoader } from "folke-service-helpers";
+import { MapLoader } from "./map-loader";
 import { action, computed, makeObservable, runInAction } from "mobx";
 import { createContext, use, useMemo } from "react";
 

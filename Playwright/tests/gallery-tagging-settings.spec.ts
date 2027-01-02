@@ -38,6 +38,34 @@ test("ignores invalid optional gallery route parameters", async ({ page }) => {
   await expect(page.getByRole("link", { name: gallery.name })).toBeVisible();
 });
 
+test("keeps the selected gallery visible after a full page reload", async ({ page }) => {
+  const gallery = { id: 2, name: "Galerie rechargée", rootDirectoryId: 20, numberOfPhotos: 0, coverPhotoId: null };
+  await registerApiMocks(page, {
+    galleryId: gallery.id,
+    user: { id: "member-1", name: "Membre", administrator: false },
+    galleries: [gallery],
+    gallery,
+  });
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+
+  await page.goto(`/gallery/${gallery.id}`);
+  await expect(page.getByRole("link", { name: gallery.name })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("link", { name: gallery.name })).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});
+
+test("does not mount a protected gallery while authentication is loading", async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+
+  await page.goto("/gallery/1");
+  await page.waitForTimeout(100);
+
+  expect(pageErrors).toEqual([]);
+});
+
 test("saves the automatic tagging setting for one gallery", async ({ page }) => {
   const galleryId = 2;
   const user = { id: "admin-1", name: "Admin", administrator: true };
