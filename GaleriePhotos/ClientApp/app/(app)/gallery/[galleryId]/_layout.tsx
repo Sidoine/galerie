@@ -4,7 +4,7 @@ import { useGlobalSearchParams } from "expo-router";
 import { MembersStoreProvider, useMembersStore } from "@/stores/members";
 import { MeStoreProvider } from "@/stores/me";
 import { DirectoryVisibilitiesStoreProvider } from "@/stores/directory-visibilities";
-import { Platform, useWindowDimensions } from "react-native";
+import { ActivityIndicator, Platform, useWindowDimensions } from "react-native";
 import { UsersStoreProvider } from "@/stores/users";
 import { PhotosStoreProvider } from "@/stores/photos";
 import { observer } from "mobx-react-lite";
@@ -29,6 +29,7 @@ import { CollectionsListStoreProvider } from "@/stores/collections-list";
 
 const GalleryLayoutContent = observer(function LayoutContent() {
   const membersStore = useMembersStore();
+  const { permissionsPending, administrator } = membersStore;
   const { width } = useWindowDimensions();
   const isLargeScreen = width >= 768 && Platform.OS === "web";
 
@@ -43,6 +44,11 @@ const GalleryLayoutContent = observer(function LayoutContent() {
   return (
     <Drawer
       backBehavior={Platform.OS === "web" ? "history" : undefined}
+      screenLayout={({ route, children }) => {
+        if (route.name === "dashboard" && permissionsPending)
+          return <ActivityIndicator style={{ flex: 1 }} />;
+        return <>{children}</>;
+      }}
       screenOptions={{
         drawerType: isLargeScreen ? "permanent" : undefined,
         drawerStyle: {
@@ -68,6 +74,13 @@ const GalleryLayoutContent = observer(function LayoutContent() {
         options={{
           title: "Photo",
           headerShown: false,
+          drawerItemStyle: { display: "none" },
+        }}
+      />
+      <Drawer.Screen
+        name="tagging-recent"
+        options={{
+          title: "Dernières photos traitées",
           drawerItemStyle: { display: "none" },
         }}
       />
@@ -172,11 +185,12 @@ const GalleryLayoutContent = observer(function LayoutContent() {
           drawerItemStyle: { display: "none" },
         }}
       />
-      <Drawer.Protected guard={membersStore.administrator}>
+      <Drawer.Protected guard={permissionsPending || administrator}>
         <Drawer.Screen
           name="dashboard"
           options={{
             title: "Tableau de bord",
+            drawerItemStyle: permissionsPending ? { display: "none" } : undefined,
             headerTitle: () => <DashboardHeader title="Tableau de bord" />,
             drawerIcon: ({ color, size }) => (
               <Icon set="mci" name="view-dashboard" color={color} size={size} />
@@ -187,6 +201,7 @@ const GalleryLayoutContent = observer(function LayoutContent() {
           name="settings"
           options={{
             title: "Paramètres",
+            drawerItemStyle: permissionsPending ? { display: "none" } : undefined,
             headerShown: false,
             drawerIcon: ({ color, size }) => (
               <Icon set="mci" name="cog" color={color} size={size} />

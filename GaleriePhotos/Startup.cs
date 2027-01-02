@@ -2,6 +2,7 @@ using GaleriePhotos.Data;
 using GaleriePhotos.Models;
 using GaleriePhotos.Services;
 using GaleriePhotos.Services.Background;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.BearerToken;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -17,6 +18,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using System;
+using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace GaleriePhotos
@@ -85,6 +87,17 @@ namespace GaleriePhotos
             services.Configure<SmtpOptions>(Configuration.GetSection("Smtp"));
             services.Configure<GalerieOptions>(Configuration.GetSection("Galerie"));
             services.Configure<AdministratorOptions>(Configuration.GetSection("Administrator"));
+            services.AddOptions<PhotoTaggingOptions>().Bind(Configuration.GetSection("PhotoTagging"))
+                .Validate(options => options.GalleryIds.All(id => id > 0) &&
+                    !string.IsNullOrWhiteSpace(options.PipelineVersion) && options.PipelineVersion.Length <= 80,
+                    "Invalid PhotoTagging gallery IDs or pipeline version.")
+                .Validate(options => string.IsNullOrEmpty(options.AgentToken) || options.AgentToken.Length >= 32,
+                    "The PhotoTagging agent token must have at least 32 characters.")
+                .ValidateOnStart();
+            services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, PhotoTaggingAuthenticationHandler>(
+                PhotoTaggingAuthenticationHandler.SchemeName, _ => { });
+            services.AddScoped<PhotoTaggingService>();
+            services.AddMemoryCache();
             services.AddSingleton<DataService>();
             services.AddSingleton<BackgroundStateService>();
             services.AddScoped<PhotoService>();

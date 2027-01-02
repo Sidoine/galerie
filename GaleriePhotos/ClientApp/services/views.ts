@@ -153,6 +153,8 @@ export interface PhotoFull {
 
   isFavorite: boolean;
 
+  tags?: string[];
+
   place: PlaceShort | null;
 }
 
@@ -488,6 +490,10 @@ export interface GallerySettings {
   seafileApiKey: string | null;
 
   administratorNames: string[];
+
+  taggingEnabled: boolean;
+
+  taggingBackfillEnabled: boolean;
 }
 
 export interface GalleryCreate {
@@ -518,6 +524,10 @@ export interface GalleryPatch {
   seafileServerUrl: string | null;
 
   seafileApiKey: string | null;
+
+  taggingEnabled: boolean | null;
+
+  taggingBackfillEnabled: boolean | null;
 }
 
 export interface SeafileApiKeyRequest {

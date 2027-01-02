@@ -14,6 +14,7 @@ using System.Security.Claims;
 using System;
 using Galerie.Server.ViewModels;
 using GaleriePhotos.Services;
+using Microsoft.Extensions.Options;
 
 namespace GaleriePhotos.Controllers
 {
@@ -23,12 +24,15 @@ namespace GaleriePhotos.Controllers
         private readonly ApplicationDbContext applicationDbContext;
         private readonly GalleryService galleryService;
         private readonly PhotoService photoService;
+        private readonly PhotoTaggingOptions taggingOptions;
 
-        public GalleryController(ApplicationDbContext applicationDbContext, GalleryService galleryService, PhotoService photoService)
+        public GalleryController(ApplicationDbContext applicationDbContext, GalleryService galleryService, PhotoService photoService,
+            IOptions<PhotoTaggingOptions>? taggingOptions = null)
         {
             this.applicationDbContext = applicationDbContext;
             this.galleryService = galleryService;
             this.photoService = photoService;
+            this.taggingOptions = taggingOptions?.Value ?? new PhotoTaggingOptions();
         }
 
         [HttpGet("{id}")]
@@ -119,7 +123,7 @@ namespace GaleriePhotos.Controllers
                     .Select(gm => gm.User?.UserName ?? "Unknown")
                     .ToArray();
 
-                return new GallerySettingsViewModel(gallery, administratorNames);
+                return new GallerySettingsViewModel(gallery, administratorNames, taggingOptions.IsEnabled(gallery));
             }).ToArray();
 
             return Ok(galleryViewModels);
@@ -149,7 +153,7 @@ namespace GaleriePhotos.Controllers
                 .Select(gm => gm.User?.UserName ?? "Unknown")
                 .ToArray();
 
-            return Ok(new GallerySettingsViewModel(gallery, administratorNames));
+            return Ok(new GallerySettingsViewModel(gallery, administratorNames, taggingOptions.IsEnabled(gallery)));
         }
 
         [HttpPost("")]
@@ -198,7 +202,7 @@ namespace GaleriePhotos.Controllers
 
             // Return the created gallery
             var administratorNames = new[] { user.UserName ?? "Unknown" };
-            var galleryViewModel = new GallerySettingsViewModel(gallery, administratorNames);
+            var galleryViewModel = new GallerySettingsViewModel(gallery, administratorNames, taggingOptions.IsEnabled(gallery));
 
             return CreatedAtAction(nameof(GetAllSettings), galleryViewModel);
         }
@@ -220,6 +224,14 @@ namespace GaleriePhotos.Controllers
             {
                 return Forbid();
             }
+
+            if ((model.TaggingEnabled.HasValue || model.TaggingBackfillEnabled.HasValue) && !User.IsAdministrator())
+                return Forbid();
+
+            if (model.TaggingEnabled.HasValue)
+                gallery.TaggingEnabled = model.TaggingEnabled.Value;
+            if (model.TaggingBackfillEnabled.HasValue)
+                gallery.TaggingBackfillEnabled = model.TaggingBackfillEnabled.Value;
 
             // Update gallery properties if provided
             if (!string.IsNullOrEmpty(model.Name))
@@ -260,7 +272,7 @@ namespace GaleriePhotos.Controllers
                 .Select(gm => gm.User?.UserName ?? "Unknown")
                 .ToArray();
 
-            return Ok(new GallerySettingsViewModel(gallery, administratorNames));
+            return Ok(new GallerySettingsViewModel(gallery, administratorNames, taggingOptions.IsEnabled(gallery)));
         }
 
         [HttpPost("{id}/seafile/apikey")]

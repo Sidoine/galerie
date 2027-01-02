@@ -230,6 +230,8 @@ The face recognition system provides advanced AI-powered features:
 - **Face Browsing**: Browse photos by specific people
 - **Smart Search**: Find all photos containing specific individuals
 
+Un agent optionnel permet aussi de tagger les photos sur un PC équipé d’un GPU NVIDIA et de retrouver ces tags dans la recherche. [Configuration du tagging local](TaggingAgent/README.md)
+
 Access face features through:
 
 - Face names list: `/g/:galleryId/face-names`

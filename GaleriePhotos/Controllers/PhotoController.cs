@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.IO.Compression;
+using System.Threading;
 
 namespace Galerie.Server.Controllers
 {
@@ -25,14 +26,16 @@ namespace Galerie.Server.Controllers
         private readonly ApplicationDbContext applicationDbContext;
         private readonly DataService dataService;
         private readonly GalleryService galleryService;
+        private readonly PhotoTaggingService? tagging;
 
-        public PhotoController(IOptions<GalerieOptions> options, PhotoService photoService, ApplicationDbContext applicationDbContext, DataService dataService, GalleryService galleryService)
+        public PhotoController(IOptions<GalerieOptions> options, PhotoService photoService, ApplicationDbContext applicationDbContext, DataService dataService, GalleryService galleryService, PhotoTaggingService? tagging = null)
         {
             this.options = options;
             this.photoService = photoService;
             this.applicationDbContext = applicationDbContext;
             this.dataService = dataService;
             this.galleryService = galleryService;
+            this.tagging = tagging;
         }
 
         /// <summary>
@@ -83,7 +86,7 @@ namespace Galerie.Server.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<PhotoFullViewModel>> Get(int id)
+        public async Task<ActionResult<PhotoFullViewModel>> Get(int id, CancellationToken cancellationToken)
         {
             var photo = await photoService.GetPhoto(id);
             if (photo == null) return NotFound();
@@ -93,7 +96,8 @@ namespace Galerie.Server.Controllers
             var (previous, next) = GetNextAndPrevious(photo, images);
             var isPrivate = photoService.IsPrivate(photo.Directory);
             var isFavorite = await photoService.IsPhotoFavorite(id, User);
-            var viewModel = new PhotoFullViewModel(photo, previous, next, isPrivate, isFavorite);
+            var tags = tagging == null ? Array.Empty<string>() : await tagging.GetPhotoTags(id, cancellationToken);
+            var viewModel = new PhotoFullViewModel(photo, previous, next, isPrivate, isFavorite, tags);
             return Ok(viewModel);
         }
 

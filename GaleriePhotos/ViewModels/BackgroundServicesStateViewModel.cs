@@ -2,6 +2,8 @@ using System;
 
 namespace GaleriePhotos.ViewModels
 {
+    public sealed record PhotoTaggingAgentStateViewModel(bool Enabled, bool Connected, DateTime? LastSeenUtc);
+
     public class BackgroundServicesStateViewModel
     {
         public FaceAutoNamingStateViewModel? FaceAutoNaming { get; set; }

@@ -266,6 +266,18 @@ const ImageDetailsPanel = observer(function ImageDetailsPanel({
               </TouchableOpacity>
             </View>
           )}
+          <Text style={styles.sectionCaption}>Tags</Text>
+          {image.tags?.length ? (
+            <View style={styles.tagsContainer}>
+              {image.tags.map((tag) => (
+                <View key={tag} style={styles.tagChip}>
+                  <Text style={styles.tagText}>{tag}</Text>
+                </View>
+              ))}
+            </View>
+          ) : (
+            <Text style={styles.noTags}>Aucun tag disponible</Text>
+          )}
           {hasCoordinates && (
             <View style={styles.geoBox}>
               <AdaptiveMap
@@ -370,6 +382,27 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingBottom: 40,
+  },
+  tagsContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: theme.spacing(1),
+    marginBottom: theme.spacing(2),
+  },
+  tagChip: {
+    backgroundColor: theme.palette.surface,
+    borderRadius: theme.radius.md,
+    paddingHorizontal: theme.spacing(2),
+    paddingVertical: theme.spacing(1),
+  },
+  tagText: {
+    color: theme.palette.textPrimary,
+    fontSize: 13,
+  },
+  noTags: {
+    color: theme.palette.textMuted,
+    fontStyle: "italic",
+    marginBottom: theme.spacing(2),
   },
   sectionCaption: {
     color: theme.palette.textSecondary,

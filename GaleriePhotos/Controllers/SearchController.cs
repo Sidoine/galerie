@@ -10,6 +10,7 @@ using GaleriePhotos.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace GaleriePhotos.Controllers
 {
@@ -36,12 +37,15 @@ namespace GaleriePhotos.Controllers
         private readonly ApplicationDbContext applicationDbContext;
         private readonly GalleryService galleryService;
         private readonly PhotoService photoService;
+        private readonly PhotoTaggingOptions taggingOptions;
 
-        public SearchController(ApplicationDbContext applicationDbContext, GalleryService galleryService, PhotoService photoService)
+        public SearchController(ApplicationDbContext applicationDbContext, GalleryService galleryService, PhotoService photoService,
+            IOptions<PhotoTaggingOptions>? taggingOptions = null)
         {
             this.applicationDbContext = applicationDbContext;
             this.galleryService = galleryService;
             this.photoService = photoService;
+            this.taggingOptions = taggingOptions?.Value ?? new PhotoTaggingOptions();
         }
 
         [HttpGet("recent")]
@@ -260,6 +264,8 @@ namespace GaleriePhotos.Controllers
                             p.Directory.PhotoDirectoryType != PhotoDirectoryType.Trash)
                 .ApplyRights(galleryMember);
 
+            var useTags = taggingOptions.IsEnabled(gallery);
+            var pipelineVersion = taggingOptions.PipelineVersion;
             var tokens = query.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             foreach (var token in tokens)
             {
@@ -271,7 +277,10 @@ namespace GaleriePhotos.Controllers
                 var pattern = $"%{token}%";
                 photos = photos.Where(p =>
                     applicationDbContext.Faces.Any(f => f.PhotoId == p.Id && f.FaceNameId != null && EF.Functions.ILike(f.FaceName!.Name, pattern)) ||
-                    (p.Place != null && EF.Functions.ILike(p.Place.Name, pattern)));
+                    (p.Place != null && EF.Functions.ILike(p.Place.Name, pattern)) ||
+                    (useTags && applicationDbContext.PhotoTags.Any(tag => tag.Job.PhotoId == p.Id &&
+                        tag.Job.Revision == p.TaggingRevision && tag.Job.PipelineVersion == pipelineVersion &&
+                        EF.Functions.ILike(tag.Label, pattern))));
             }
 
             return photos;

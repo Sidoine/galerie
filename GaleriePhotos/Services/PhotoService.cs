@@ -27,6 +27,7 @@ namespace GaleriePhotos.Services
         private readonly ApplicationDbContext applicationDbContext;
         private readonly ILogger<PhotoService> logger;
         private readonly DataService dataService;
+        private readonly PhotoTaggingService? tagging;
 
         private static readonly object ThumbnailSemaphoreLock = new object();
         private static SemaphoreSlim? thumbnailGenerationSemaphore;
@@ -42,12 +43,13 @@ namespace GaleriePhotos.Services
             { ".webp", "image/webp" }
         };
 
-        public PhotoService(IOptions<GalerieOptions> options, ApplicationDbContext applicationDbContext, ILogger<PhotoService> logger, DataService dataService)
+        public PhotoService(IOptions<GalerieOptions> options, ApplicationDbContext applicationDbContext, ILogger<PhotoService> logger, DataService dataService, PhotoTaggingService? tagging = null)
         {
             this.options = options;
             this.applicationDbContext = applicationDbContext;
             this.logger = logger;
             this.dataService = dataService;
+            this.tagging = tagging;
 
             EnsureThumbnailSemaphore(options.Value.MaxConcurrentThumbnailGenerations);
         }
@@ -150,7 +152,7 @@ namespace GaleriePhotos.Services
                         }
                         else
                         {
-                            using var image = SkiaImage.DecodeFile(imagePath.Path, autoOrient: false);
+                            using var image = SkiaImage.DecodeFile(imagePath.Path, autoOrient: true);
                             using var thumbnail = SkiaImage.ResizeMin(image, 400);
                             SkiaImage.Save(thumbnail, thumbnailPath.Path);
                         }
@@ -224,6 +226,7 @@ namespace GaleriePhotos.Services
                     }
 
                     applicationDbContext.Photos.Add(photo);
+                    tagging?.Enqueue(photo);
                     photos.Add(photo);
                 }
             }
@@ -470,6 +473,9 @@ namespace GaleriePhotos.Services
                 SkiaImage.Save(rotatedThumbnail, thumbnailFileName.Path);
                 await imagePath.SaveChanges();
                 await thumbnailFileName.SaveChanges();
+                photo.TaggingRevision = Guid.NewGuid();
+                tagging?.Enqueue(photo);
+                await applicationDbContext.SaveChangesAsync();
                 return true;
             }
             catch (Exception ex)

@@ -1,9 +1,18 @@
 import Drawer from "expo-router/drawer";
 import Icon from "@/components/Icon";
+import { useMembersStore } from "@/stores/members";
+import { observer } from "mobx-react-lite";
+import { ActivityIndicator } from "react-native";
 
-export default function GallerySettingsLayout() {
+export default observer(function GallerySettingsLayout() {
+  const { permissionsPending, administrator } = useMembersStore();
   return (
-    <Drawer>
+    <Drawer
+      screenLayout={({ children }) => {
+        if (permissionsPending) return <ActivityIndicator style={{ flex: 1 }} />;
+        return <>{administrator ? children : null}</>;
+      }}
+    >
       <Drawer.Screen
         name="index"
         options={{
@@ -42,4 +51,4 @@ export default function GallerySettingsLayout() {
       />
     </Drawer>
   );
-}
+});

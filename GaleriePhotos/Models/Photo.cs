@@ -18,6 +18,7 @@ namespace GaleriePhotos.Models
         public string? Camera { get; set; }
         public DateTime DateTime { get; set; }
         public string? Description { get; set; }
+        public Guid TaggingRevision { get; set; }
         public FaceDetectionStatus FaceDetectionStatus { get; set; }
         public int DirectoryId { get; internal set; }
         public int? PlaceId { get; set; }

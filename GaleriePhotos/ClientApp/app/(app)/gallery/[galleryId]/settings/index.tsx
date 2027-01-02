@@ -8,8 +8,10 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   StyleSheet,
+  Switch,
 } from "react-native";
 import { useDirectoriesStore } from "@/stores/directories";
+import { useMeStore } from "@/stores/me";
 import { GalleryController } from "@/services/gallery";
 import { useApiClient } from "folke-service-helpers";
 import { GallerySettings, GalleryPatch } from "@/services/views";
@@ -19,6 +21,7 @@ import SeafileRepositorySelect from "@/components/settings/seafile-repository-se
 
 const GallerySettingsView = observer(() => {
   const directoriesStore = useDirectoriesStore();
+  const { administrator } = useMeStore();
   const apiClient = useApiClient();
   const galleryController = useMemo(
     () => new GalleryController(apiClient),
@@ -40,6 +43,8 @@ const GallerySettingsView = observer(() => {
   );
   const [seafileServerUrl, setSeafileServerUrl] = useState("");
   const [seafileApiKey, setSeafileApiKey] = useState("");
+  const [taggingEnabled, setTaggingEnabled] = useState(false);
+  const [taggingBackfillEnabled, setTaggingBackfillEnabled] = useState(false);
   const [apiKeyDialogOpen, setApiKeyDialogOpen] = useState(false);
 
   const loadGallery = useMemo(
@@ -58,6 +63,8 @@ const GallerySettingsView = observer(() => {
           setDataProvider(result.value.dataProvider);
           setSeafileServerUrl(result.value.seafileServerUrl || "");
           setSeafileApiKey(result.value.seafileApiKey || "");
+          setTaggingEnabled(result.value.taggingEnabled);
+          setTaggingBackfillEnabled(result.value.taggingBackfillEnabled);
         }
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to load gallery");
@@ -100,6 +107,14 @@ const GallerySettingsView = observer(() => {
           seafileApiKey !== (gallery.seafileApiKey || "")
             ? seafileApiKey || null
             : null,
+        taggingEnabled:
+          administrator && taggingEnabled !== gallery.taggingEnabled
+            ? taggingEnabled
+            : null,
+        taggingBackfillEnabled:
+          administrator && taggingBackfillEnabled !== gallery.taggingBackfillEnabled
+            ? taggingBackfillEnabled
+            : null,
       };
 
       // Only send patch if there are actual changes
@@ -109,12 +124,18 @@ const GallerySettingsView = observer(() => {
         patchData.thumbnailsDirectory !== null ||
         patchData.dataProvider !== null ||
         patchData.seafileServerUrl !== null ||
-        patchData.seafileApiKey !== null
+        patchData.seafileApiKey !== null ||
+        patchData.taggingEnabled !== null ||
+        patchData.taggingBackfillEnabled !== null
       ) {
         const result = await galleryController.update(gallery.id, patchData);
         if (result.ok) {
           setGallery(result.value);
+          setTaggingEnabled(result.value.taggingEnabled);
+          setTaggingBackfillEnabled(result.value.taggingBackfillEnabled);
           setSuccess(true);
+        } else {
+          setError(result.message || "Impossible d’enregistrer les paramètres.");
         }
       }
     } catch (err) {
@@ -131,7 +152,9 @@ const GallerySettingsView = observer(() => {
       thumbnailsDirectory !== (gallery.thumbnailsDirectory || "") ||
       dataProvider !== gallery.dataProvider ||
       seafileServerUrl !== (gallery.seafileServerUrl || "") ||
-      seafileApiKey !== (gallery.seafileApiKey || ""));
+      seafileApiKey !== (gallery.seafileApiKey || "") ||
+      (administrator && (taggingEnabled !== gallery.taggingEnabled ||
+        taggingBackfillEnabled !== gallery.taggingBackfillEnabled)));
 
   // Validation: rootDirectory and thumbnailsDirectory must be different when both provided
   const sameDirectoryError =
@@ -292,8 +315,43 @@ const GallerySettingsView = observer(() => {
               )}
             </>
           )}
+          {administrator && (
+            <>
+              <View style={styles.taggingSetting}>
+                <View style={styles.taggingDescription}>
+                  <Text style={styles.label}>Tagging automatique</Text>
+                  <Text style={styles.hint}>
+                    L’agent tagge les nouvelles photos de cette galerie.
+                  </Text>
+                </View>
+                <Switch
+                  accessibilityLabel="Tagging automatique"
+                  value={taggingEnabled}
+                  onValueChange={setTaggingEnabled}
+                  disabled={saving}
+                />
+              </View>
+              <View style={styles.taggingSetting}>
+                <View style={styles.taggingDescription}>
+                  <Text style={styles.label}>Rattrapage automatique</Text>
+                  <Text style={styles.hint}>
+                    Traite les photos existantes quand le tagging est activé.
+                  </Text>
+                </View>
+                <Switch
+                  accessibilityLabel="Rattrapage automatique"
+                  accessibilityHint="Le tagging automatique doit être activé."
+                  value={taggingBackfillEnabled}
+                  onValueChange={setTaggingBackfillEnabled}
+                  disabled={saving}
+                />
+              </View>
+            </>
+          )}
           <View style={styles.actionsRow}>
             <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Enregistrer"
               style={[
                 styles.primaryButton,
                 (!hasChanges || saving || sameDirectoryError) &&
@@ -324,6 +382,8 @@ const GallerySettingsView = observer(() => {
 export default GallerySettingsView;
 
 const styles = StyleSheet.create({
+  taggingSetting: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 16 },
+  taggingDescription: { flex: 1 },
   container: { flex: 1, backgroundColor: "#f5f5f5" },
   center: {
     flex: 1,

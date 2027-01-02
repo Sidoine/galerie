@@ -2,6 +2,7 @@
 using GaleriePhotos.Services;
 using GaleriePhotos.ViewModels;
 using System;
+using System.Collections.Generic;
 
 namespace Galerie.Server.ViewModels
 {
@@ -22,11 +23,12 @@ namespace Galerie.Server.ViewModels
         public FaceDetectionStatus FaceDetectionStatus { get; set; }
         public int DirectoryId { get; set; }
         public bool IsFavorite { get; set; }
+        public IReadOnlyList<string> Tags { get; set; }
 
         public PlaceShortViewModel? Place { get; set; }
 
-        public PhotoFullViewModel(Photo photo, Photo? previous, Photo? next, bool @private, bool isFavorite = false) =>
-            (Id, PublicId, Name, Description, NextId, PreviousId, DateTime, Latitude, Longitude, Camera, Video, Private, FaceDetectionStatus, DirectoryId, Place, IsFavorite) =
-            (photo.Id, photo.PublicId, photo.FileName, photo.Description, next?.Id, previous?.Id, photo.DateTime, photo.Latitude, photo.Longitude, photo.Camera, PhotoService.IsVideo(photo), @private, photo.FaceDetectionStatus, photo.DirectoryId, photo.Place != null ? new PlaceShortViewModel(photo.Place.Id, photo.Place.Name) : null, isFavorite);
+        public PhotoFullViewModel(Photo photo, Photo? previous, Photo? next, bool @private, bool isFavorite = false, IReadOnlyList<string>? tags = null) =>
+            (Id, PublicId, Name, Description, NextId, PreviousId, DateTime, Latitude, Longitude, Camera, Video, Private, FaceDetectionStatus, DirectoryId, Place, IsFavorite, Tags) =
+            (photo.Id, photo.PublicId, photo.FileName, photo.Description, next?.Id, previous?.Id, photo.DateTime, photo.Latitude, photo.Longitude, photo.Camera, PhotoService.IsVideo(photo), @private, photo.FaceDetectionStatus, photo.DirectoryId, photo.Place != null ? new PlaceShortViewModel(photo.Place.Id, photo.Place.Name) : null, isFavorite, tags ?? Array.Empty<string>());
     }
 }

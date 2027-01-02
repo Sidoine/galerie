@@ -20,12 +20,13 @@ const AppLayoutContent = observer(function RootLayoutContent() {
           ),
         }}
       />
-      <Tabs.Protected guard={meStore.administrator}>
+      <Tabs.Protected guard={meStore.loading || meStore.administrator}>
         <Tabs.Screen
           name="settings"
           options={{
             headerShown: false,
             title: "Paramètres globaux",
+            tabBarButton: meStore.loading ? () => null : undefined,
             tabBarIcon: ({ color }) => (
               <Icon set="mi" name="settings" size={20} color={color} />
             ),

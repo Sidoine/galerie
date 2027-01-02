@@ -18,7 +18,7 @@ namespace GaleriePhotos.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.8")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "vector");
@@ -209,6 +209,12 @@ namespace GaleriePhotos.Migrations
                     b.Property<string>("SeafileServerUrl")
                         .HasColumnType("text");
 
+                    b.Property<bool>("TaggingBackfillEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool?>("TaggingEnabled")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("ThumbnailsDirectory")
                         .IsRequired()
                         .HasColumnType("text");
@@ -352,6 +358,9 @@ namespace GaleriePhotos.Migrations
                         .HasColumnType("integer");
 
                     b.Property<Guid>("PublicId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TaggingRevision")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
@@ -498,6 +507,74 @@ namespace GaleriePhotos.Migrations
                         .IsUnique();
 
                     b.ToTable("PhotoFavorites");
+                });
+
+            modelBuilder.Entity("GaleriePhotos.Models.PhotoTag", b =>
+                {
+                    b.Property<long>("JobId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Label")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<double?>("Score")
+                        .HasColumnType("double precision");
+
+                    b.HasKey("JobId", "Label");
+
+                    b.ToTable("PhotoTags");
+                });
+
+            modelBuilder.Entity("GaleriePhotos.Models.PhotoTaggingJob", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("AvailableAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<Guid?>("LeaseId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("PhotoId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("PipelineVersion")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("Revision")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LeaseId");
+
+                    b.HasIndex("PipelineVersion", "AvailableAt")
+                        .HasFilter("\"CompletedAt\" IS NULL");
+
+                    b.HasIndex("PhotoId", "Revision", "PipelineVersion")
+                        .IsUnique();
+
+                    b.ToTable("PhotoTaggingJobs");
                 });
 
             modelBuilder.Entity("GaleriePhotos.Models.Place", b =>
@@ -878,6 +955,28 @@ namespace GaleriePhotos.Migrations
                     b.Navigation("Photo");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("GaleriePhotos.Models.PhotoTag", b =>
+                {
+                    b.HasOne("GaleriePhotos.Models.PhotoTaggingJob", "Job")
+                        .WithMany()
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Job");
+                });
+
+            modelBuilder.Entity("GaleriePhotos.Models.PhotoTaggingJob", b =>
+                {
+                    b.HasOne("GaleriePhotos.Models.Photo", "Photo")
+                        .WithMany()
+                        .HasForeignKey("PhotoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Photo");
                 });
 
             modelBuilder.Entity("GaleriePhotos.Models.Place", b =>

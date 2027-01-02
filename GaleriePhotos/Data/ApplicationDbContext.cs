@@ -10,6 +10,8 @@ namespace GaleriePhotos.Data
     public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
         public DbSet<Photo> Photos { get; set; } = null!;
+        public DbSet<PhotoTaggingJob> PhotoTaggingJobs { get; set; } = null!;
+        public DbSet<PhotoTag> PhotoTags { get; set; } = null!;
         public DbSet<PhotoDirectory> PhotoDirectories { get; set; } = null!;
         public DbSet<Gallery> Galleries { get; set; } = null!;
         public DbSet<GalleryMember> GalleryMembers { get; set; } = null!;
@@ -48,6 +50,22 @@ namespace GaleriePhotos.Data
                     .WithMany()
                     .HasForeignKey(e => e.PlaceId)
                     .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            modelBuilder.Entity<PhotoTaggingJob>(entity =>
+            {
+                entity.Property(e => e.PipelineVersion).HasMaxLength(80);
+                entity.Property(e => e.LastError).HasMaxLength(300);
+                entity.HasIndex(e => new { e.PhotoId, e.Revision, e.PipelineVersion }).IsUnique();
+                entity.HasIndex(e => new { e.PipelineVersion, e.AvailableAt })
+                    .HasFilter("\"CompletedAt\" IS NULL");
+                entity.HasIndex(e => e.LeaseId);
+            });
+
+            modelBuilder.Entity<PhotoTag>(entity =>
+            {
+                entity.HasKey(e => new { e.JobId, e.Label });
+                entity.Property(e => e.Label).HasMaxLength(64);
             });
 
             modelBuilder.Entity<PhotoDirectory>(entity =>

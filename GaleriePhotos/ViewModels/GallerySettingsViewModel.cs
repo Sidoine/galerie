@@ -14,10 +14,12 @@ namespace GaleriePhotos.ViewModels
         public string? SeafileServerUrl { get; set; }
         public string? SeafileApiKey { get; set; }
         public string[] AdministratorNames { get; set; } = [];
+        public bool TaggingEnabled { get; set; }
+        public bool TaggingBackfillEnabled { get; set; }
 
         public GallerySettingsViewModel() { }
 
-        public GallerySettingsViewModel(Gallery gallery, IEnumerable<string> administratorNames)
+        public GallerySettingsViewModel(Gallery gallery, IEnumerable<string> administratorNames, bool taggingEnabled)
         {
             Id = gallery.Id;
             Name = gallery.Name;
@@ -27,6 +29,8 @@ namespace GaleriePhotos.ViewModels
             SeafileServerUrl = gallery.SeafileServerUrl;
             SeafileApiKey = gallery.SeafileApiKey;
             AdministratorNames = administratorNames.ToArray();
+            TaggingEnabled = taggingEnabled;
+            TaggingBackfillEnabled = gallery.TaggingBackfillEnabled;
         }
     }
 
@@ -49,5 +53,7 @@ namespace GaleriePhotos.ViewModels
         public DataProviderType? DataProvider { get; set; }
         public string? SeafileServerUrl { get; set; }
         public string? SeafileApiKey { get; set; }
+        public bool? TaggingEnabled { get; set; }
+        public bool? TaggingBackfillEnabled { get; set; }
     }
 }

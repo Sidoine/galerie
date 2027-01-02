@@ -1,13 +1,17 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using GaleriePhotos.Data;
 using GaleriePhotos.Models;
+using GaleriePhotos.Services;
 using GaleriePhotos.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace GaleriePhotos.Controllers
 {
@@ -27,6 +31,31 @@ namespace GaleriePhotos.Controllers
         {
             this.applicationDbContext = applicationDbContext;
         }
+
+        [HttpGet("tagging-agent")]
+        [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
+        public async Task<ActionResult<PhotoTaggingAgentStateViewModel>> GetTaggingAgent(
+            [FromServices] IOptions<PhotoTaggingOptions> options, CancellationToken cancellationToken)
+        {
+            var settings = options.Value;
+            if (string.IsNullOrEmpty(settings.AgentToken))
+                return new PhotoTaggingAgentStateViewModel(false, false, null);
+
+            var rawState = await applicationDbContext.BackgroundServiceStates
+                .Where(state => state.Id == PhotoTaggingService.HeartbeatStateId)
+                .Select(state => state.State).SingleOrDefaultAsync(cancellationToken);
+            var heartbeat = rawState == null ? null : JsonSerializer.Deserialize<PhotoTaggingHeartbeat>(rawState);
+            DateTime? lastSeenUtc = heartbeat is not null && heartbeat.PipelineVersion == settings.PipelineVersion
+                ? heartbeat.LastSeenUtc : null;
+            var connected = lastSeenUtc >= DateTime.UtcNow - PhotoTaggingService.HeartbeatTimeout;
+            return new PhotoTaggingAgentStateViewModel(true, connected, lastSeenUtc);
+        }
+
+        [HttpGet("tagging-progress")]
+        [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
+        public async Task<ActionResult<PhotoTaggingGalleryProgress[]>> GetTaggingProgress(
+            [FromServices] PhotoTaggingService tagging, CancellationToken cancellationToken)
+            => await tagging.GetGalleryProgress(cancellationToken);
 
         [HttpGet("states")]
         public async Task<ActionResult<BackgroundServicesStateViewModel>> GetStates()

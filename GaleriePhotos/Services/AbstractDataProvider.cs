@@ -8,7 +8,9 @@ namespace GaleriePhotos.Services
 
         protected string GetThumbnailFileName(Photo photo)
         {
-            return Path.ChangeExtension(photo.FileName, "jpg");
+            // Version the cache filename so existing thumbnails generated without EXIF
+            // orientation are regenerated lazily after the orientation fix.
+            return $"{photo.FileName}.oriented-v2.jpg";
         }
 
         protected string GetFaceThumbnailFileName(Face face)

@@ -1,0 +1,110 @@
+import { expect, test } from "@playwright/test";
+import { registerApiMocks } from "./helpers/apiMocks.ts";
+
+test("saves the automatic tagging setting for one gallery", async ({ page }) => {
+  const galleryId = 2;
+  const user = { id: "admin-1", name: "Admin", administrator: true };
+  const gallery = {
+    id: galleryId,
+    name: "Galerie test",
+    rootDirectoryId: 10,
+    numberOfPhotos: 0,
+    coverPhotoId: null,
+  };
+  const member = {
+    id: 1, galleryId, galleryName: gallery.name, userId: user.id,
+    userName: user.name, directoryVisibility: 1, isAdministrator: true,
+  };
+  let settings = {
+    id: galleryId,
+    name: gallery.name,
+    rootDirectory: "F:/Sync/Mes photos",
+    thumbnailsDirectory: "F:/Sync/Thumbnails",
+    dataProvider: 0,
+    seafileServerUrl: null,
+    seafileApiKey: null,
+    administratorNames: [user.name],
+    taggingEnabled: false,
+    taggingBackfillEnabled: false,
+  };
+  await registerApiMocks(page, {
+    galleryId,
+    user,
+    galleries: [gallery],
+    gallery,
+    members: [member],
+  });
+  await page.route(`**/api/galleries/${galleryId}/settings`, (route) =>
+    route.fulfill({ json: settings }),
+  );
+  await page.route(`**/api/galleries/${galleryId}`, async (route) => {
+    if (route.request().method() !== "PATCH") return route.fallback();
+    const update = route.request().postDataJSON();
+    expect(update.taggingEnabled).toBe(true);
+    expect(update.taggingBackfillEnabled).toBe(true);
+    settings = {
+      ...settings,
+      taggingEnabled: update.taggingEnabled,
+      taggingBackfillEnabled: update.taggingBackfillEnabled,
+    };
+    await route.fulfill({ json: settings });
+  });
+
+  await page.goto(`/gallery/${galleryId}`);
+  await page.getByRole("button", { name: /Paramètres$/ }).click();
+  const tagging = page.getByRole("switch", { name: "Tagging automatique" });
+  const backfill = page.getByRole("switch", { name: "Rattrapage automatique" });
+  await expect(tagging).not.toBeChecked();
+  await expect(backfill).not.toBeChecked();
+  await tagging.click();
+  await backfill.click();
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByText("Galerie mise à jour avec succès")).toBeVisible();
+  await expect(tagging).toBeChecked();
+  await expect(backfill).toBeChecked();
+  await expect(page.getByRole("button", { name: "Enregistrer" })).toBeDisabled();
+
+  const permissions = Promise.withResolvers<void>();
+  await page.route(`**/api/galleries/${galleryId}/members`, async (route) => {
+    await permissions.promise;
+    await route.fulfill({ json: [member] });
+  });
+  const request = page.waitForRequest(`**/api/galleries/${galleryId}/members`);
+  try {
+    await page.reload();
+    await request;
+    await expect(page.getByRole("progressbar")).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`/gallery/${galleryId}/settings$`));
+    await expect(tagging).not.toBeVisible();
+  } finally {
+    permissions.resolve();
+  }
+  await expect(tagging).toBeChecked();
+  await expect(backfill).toBeChecked();
+  await expect(page).toHaveURL(new RegExp(`/gallery/${galleryId}/settings$`));
+});
+
+test("keeps gallery settings restricted to gallery administrators", async ({ page }) => {
+  const galleryId = 2;
+  const user = { id: "member-1", name: "Membre", administrator: false };
+  const gallery = {
+    id: galleryId,
+    name: "Galerie test",
+    rootDirectoryId: 10,
+    numberOfPhotos: 0,
+    coverPhotoId: null,
+  };
+  await registerApiMocks(page, {
+    galleryId,
+    user,
+    galleries: [gallery],
+    gallery,
+    members: [{
+      id: 1, galleryId, galleryName: gallery.name, userId: user.id,
+      userName: user.name, directoryVisibility: 1, isAdministrator: false,
+    }],
+  });
+  await page.goto(`/gallery/${galleryId}/settings`);
+  await expect(page).toHaveURL(new RegExp(`/gallery/${galleryId}$`));
+  await expect(page.getByRole("switch", { name: "Tagging automatique" })).not.toBeVisible();
+});

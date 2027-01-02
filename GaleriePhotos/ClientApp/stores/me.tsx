@@ -1,13 +1,13 @@
 import { useApiClient } from "folke-service-helpers";
 import { action, computed, makeObservable, observable } from "mobx";
 import { User } from "../services/views";
-import { createContext, use, useMemo } from "react";
+import { createContext, use, useEffect, useMemo } from "react";
 import { MeController } from "../services/me";
 import { AuthenticationProps, useAuthenticationStore } from "./authentication";
 
 export class MeStore {
   public user: User | null = null;
-  public loading = false;
+  public loading = true;
 
   constructor(
     private authentication: AuthenticationProps,
@@ -21,16 +21,19 @@ export class MeStore {
       loadMe: action,
       setUser: action,
     });
-    this.loadMe();
   }
 
   async loadMe() {
     this.loading = true;
-    const result = await this.meService.getMe();
-    if (result.ok) {
-      this.setUser(result.value);
-    } else {
-      this.authentication.clearCredentials();
+    try {
+      const result = await this.meService.getMe();
+      if (result.ok) {
+        this.setUser(result.value);
+      } else {
+        this.authentication.clearCredentials();
+        this.setUser(null);
+      }
+    } catch {
       this.setUser(null);
     }
   }
@@ -58,6 +61,11 @@ export function MeStoreProvider({ children }: { children: React.ReactNode }) {
     const meService = new MeController(apiClient);
     return new MeStore(authentication, meService);
   }, [apiClient, authentication]);
+  useEffect(() => {
+    if (authentication.authenticated && !authentication.loading) {
+      void store.loadMe();
+    }
+  }, [authentication.authenticated, authentication.loading, store]);
   return (
     <MeStoreContext value={store}>{children}</MeStoreContext>
   );

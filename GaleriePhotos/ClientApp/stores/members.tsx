@@ -1,29 +1,49 @@
-import { useApiClient, ValueLoader } from "folke-service-helpers";
-import { action, computed, makeObservable } from "mobx";
+import { useApiClient } from "folke-service-helpers";
+import { action, computed, makeObservable, observable } from "mobx";
 import { User, GalleryMember } from "../services/views";
-import { createContext, use, useMemo } from "react";
+import { createContext, use, useEffect, useMemo } from "react";
 import { useDirectoriesStore } from "./directories";
 import { GalleryMemberController } from "@/services/galleryMember";
 import { MeStore, useMeStore } from "./me";
+import { useAuthenticationStore } from "./authentication";
 
 class MembersStore {
+  members: GalleryMember[] = [];
+  membersLoaded = false;
+
   constructor(
     private galleryMemberService: GalleryMemberController,
     public galleryId: number,
-    public membersLoader: ValueLoader<GalleryMember[], [number]>,
     private meStore: MeStore
   ) {
     makeObservable(this, {
       setMembershipAdmin: action,
       setMembershipVisibility: action,
-      members: computed,
+      members: observable,
+      membersLoaded: observable,
+      setMembers: action,
       administrator: computed,
+      permissionsPending: computed,
       member: computed,
     });
   }
 
-  get members() {
-    return this.membersLoader.getValue(this.galleryId) || [];
+  setMembers(members: GalleryMember[]) {
+    this.members = members;
+    this.membersLoaded = true;
+  }
+
+  async loadMembers() {
+    try {
+      const result = await this.galleryMemberService.getGalleryMembers(this.galleryId);
+      this.setMembers(result.ok ? result.value : []);
+    } catch {
+      this.setMembers([]);
+    }
+  }
+
+  get permissionsPending() {
+    return this.meStore.loading || !this.membersLoaded;
   }
 
   get member() {
@@ -69,7 +89,7 @@ class MembersStore {
       }
     );
     if (created.ok) {
-      this.membersLoader.invalidate();
+      await this.loadMembers();
     }
   }
 }
@@ -84,18 +104,14 @@ export function MembersStoreProvider({
   const { galleryId } = useDirectoriesStore();
   const apiClient = useApiClient();
   const meStore = useMeStore();
+  const { authenticated, loading } = useAuthenticationStore();
   const store = useMemo(() => {
     const galleryMemberService = new GalleryMemberController(apiClient);
-    const galleryMembersLoader = new ValueLoader(
-      galleryMemberService.getGalleryMembers
-    );
-    return new MembersStore(
-      galleryMemberService,
-      galleryId,
-      galleryMembersLoader,
-      meStore
-    );
+    return new MembersStore(galleryMemberService, galleryId, meStore);
   }, [apiClient, galleryId, meStore]);
+  useEffect(() => {
+    if (authenticated && !loading) void store.loadMembers();
+  }, [authenticated, loading, store]);
   return (
     <MembersStoreContext value={store}>
       {children}

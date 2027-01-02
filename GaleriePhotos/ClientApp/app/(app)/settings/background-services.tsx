@@ -9,14 +9,68 @@ import {
   View,
 } from "react-native";
 import { useApiClient } from "folke-service-helpers";
+import { useFocusEffect } from "expo-router";
 import { BackgroundServiceController } from "../../../services/backgroundService";
 import * as views from "../../../services/views";
+import { Link } from "expo-router";
 
 type Section = {
   key: string;
   title: string;
   lines: string[];
 };
+
+type TaggingAgentState = {
+  enabled: boolean;
+  connected: boolean;
+  lastSeenUtc: string | null;
+};
+
+type TaggingGalleryProgress = {
+  galleryId: number;
+  galleryName: string;
+  backfillEnabled: boolean;
+  processed: number;
+  remaining: number;
+  failed: number;
+};
+
+function useServiceStatus<T>(path: string, interval: number) {
+  const apiClient = useApiClient();
+  const [status, setStatus] = useState<T | null>();
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      let timer: ReturnType<typeof setTimeout>;
+      const refresh = async () => {
+        try {
+          const result = await apiClient.fetchJson<T>(path, "GET", undefined);
+          if (active) setStatus(result.ok ? result.value : null);
+        } catch {
+          if (active) setStatus(null);
+        } finally {
+          if (active) timer = setTimeout(refresh, interval);
+        }
+      };
+      void refresh();
+      return () => {
+        active = false;
+        clearTimeout(timer);
+      };
+    }, [apiClient, path, interval]),
+  );
+
+  return status;
+}
+
+function formatTaggingAgentStatus(state: TaggingAgentState | null | undefined) {
+  if (state === undefined) return "Vérification en cours…";
+  if (state === null) return "État indisponible";
+  if (!state.enabled) return "Tagging désactivé";
+  if (!state.lastSeenUtc) return "Aucun signal reçu";
+  return state.connected ? "Agent connecté" : "Agent hors ligne";
+}
 
 function formatDate(value: string | null | undefined): string {
   if (!value) return "Non défini";
@@ -86,6 +140,14 @@ export default function BackgroundServicesSettingsScreen() {
     null,
   );
   const [error, setError] = useState<string | null>(null);
+  const taggingAgent = useServiceStatus<TaggingAgentState>(
+    "api/background-services/tagging-agent",
+    15_000,
+  );
+  const taggingProgress = useServiceStatus<TaggingGalleryProgress[]>(
+    "api/background-services/tagging-progress",
+    30_000,
+  );
 
   type StateLoadResult =
     | { ok: true; state: views.BackgroundServicesState }
@@ -200,6 +262,60 @@ export default function BackgroundServicesSettingsScreen() {
       <Text style={styles.screenTitle}>Services en background</Text>
       {error && <Text style={styles.errorText}>{error}</Text>}
 
+      <View style={styles.card}>
+        <Text style={styles.serviceTitle}>Agent de tagging</Text>
+        <Text style={styles.stateLine} accessibilityLiveRegion="polite">
+          {formatTaggingAgentStatus(taggingAgent)}
+        </Text>
+        {taggingAgent?.lastSeenUtc && (
+          <Text style={styles.stateLine}>
+            Dernier signal reçu : {formatDate(taggingAgent.lastSeenUtc)}
+          </Text>
+        )}
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.serviceTitle}>Rattrapage des tags par galerie</Text>
+        {taggingProgress === undefined && (
+          <Text style={styles.stateLine}>Chargement des compteurs…</Text>
+        )}
+        {taggingProgress === null && (
+          <Text style={styles.stateLine}>Compteurs indisponibles</Text>
+        )}
+        {taggingProgress?.length === 0 && (
+          <Text style={styles.stateLine}>Aucune galerie avec le tagging activé.</Text>
+        )}
+        {taggingProgress?.map((gallery) => (
+          <View key={gallery.galleryId} style={styles.galleryItem}>
+            <Text style={styles.galleryName}>{gallery.galleryName}</Text>
+            <Text style={styles.stateLine}>
+              Rattrapage automatique {gallery.backfillEnabled ? "activé" : "désactivé"}
+            </Text>
+            <Text style={styles.stateLine}>
+              Photos traitées : {gallery.processed.toLocaleString()}
+            </Text>
+            {gallery.processed > 0 && (
+              <Link
+                href={{
+                  pathname: "/gallery/[galleryId]/tagging-recent",
+                  params: { galleryId: String(gallery.galleryId) },
+                }}
+                style={styles.recentPhotosLink}
+                accessibilityLabel={`Voir les dernières photos traitées de ${gallery.galleryName}`}
+              >
+                Voir les dernières photos traitées
+              </Link>
+            )}
+            <Text style={styles.stateLine}>
+              Photos restantes : {gallery.remaining.toLocaleString()}
+            </Text>
+            {gallery.failed > 0 && (
+              <Text style={styles.stateLine}>Dont {gallery.failed.toLocaleString()} en échec</Text>
+            )}
+          </View>
+        ))}
+      </View>
+
       {sections.map((item) => (
         <View key={item.key} style={styles.card}>
           <Text style={styles.serviceTitle}>{item.title}</Text>
@@ -309,6 +425,12 @@ const styles = StyleSheet.create({
     borderTopColor: "#e5e5e5",
     paddingTop: 12,
     marginTop: 12,
+  },
+  recentPhotosLink: {
+    color: "#1769aa",
+    fontSize: 14,
+    marginTop: 6,
+    textDecorationLine: "underline",
   },
   galleryName: {
     fontSize: 15,
