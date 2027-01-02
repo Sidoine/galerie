@@ -27,7 +27,7 @@
     },
     "experiments": {
       "typedRoutes": true,
-      "reactCompiler": false
+      "reactCompiler": true
     },
     "plugins": [
       "expo-router",
