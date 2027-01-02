@@ -1,6 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { registerApiMocks } from "./helpers/apiMocks.ts";
 
+function createDeferred() {
+  let resolve!: () => void;
+  const promise = new Promise<void>((complete) => {
+    resolve = complete;
+  });
+  return { promise, resolve };
+}
+
 test("saves the automatic tagging setting for one gallery", async ({ page }) => {
   const galleryId = 2;
   const user = { id: "admin-1", name: "Admin", administrator: true };
@@ -64,7 +72,7 @@ test("saves the automatic tagging setting for one gallery", async ({ page }) => 
   await expect(backfill).toBeChecked();
   await expect(page.getByRole("button", { name: "Enregistrer" })).toBeDisabled();
 
-  const permissions = Promise.withResolvers<void>();
+  const permissions = createDeferred();
   await page.route(`**/api/galleries/${galleryId}/members`, async (route) => {
     await permissions.promise;
     await route.fulfill({ json: [member] });

@@ -4,12 +4,20 @@ import { registerApiMocks } from "./helpers/apiMocks.ts";
 const settingsPath = "/settings/background-services";
 const administrator = { id: "admin-1", name: "Admin", administrator: true };
 
+function createDeferred() {
+  let resolve!: () => void;
+  const promise = new Promise<void>((complete) => {
+    resolve = complete;
+  });
+  return { promise, resolve };
+}
+
 test("keeps background services open when an administrator reloads the page", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await registerApiMocks(page, { galleryId: 1, user: administrator });
-  let profile = Promise.withResolvers<void>();
+  let profile = createDeferred();
   await page.route("**/api/me/me", async (route) => {
     await profile.promise;
     await route.fulfill({ json: administrator });
@@ -28,7 +36,7 @@ test("keeps background services open when an administrator reloads the page", as
   );
 
   for (const navigate of [() => page.goto(settingsPath), () => page.reload()]) {
-    profile = Promise.withResolvers<void>();
+    profile = createDeferred();
     const profileRequest = page.waitForRequest("**/api/me/me");
     try {
       await navigate();
