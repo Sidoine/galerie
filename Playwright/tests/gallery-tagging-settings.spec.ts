@@ -25,6 +25,19 @@ test("opens the selected gallery from the gallery chooser", async ({ page }) => 
   await expect(page.getByRole("link", { name: selectedGallery.name })).toBeVisible();
 });
 
+test("ignores invalid optional gallery route parameters", async ({ page }) => {
+  const gallery = { id: 2, name: "Galerie test", rootDirectoryId: 20, numberOfPhotos: 0, coverPhotoId: null };
+  await registerApiMocks(page, {
+    galleryId: gallery.id,
+    user: { id: "member-1", name: "Membre", administrator: false },
+    galleries: [gallery],
+    gallery,
+  });
+
+  await page.goto("/gallery/2?placeId=NaN&directoryId=NaN&faceNameId=NaN");
+  await expect(page.getByRole("link", { name: gallery.name })).toBeVisible();
+});
+
 test("saves the automatic tagging setting for one gallery", async ({ page }) => {
   const galleryId = 2;
   const user = { id: "admin-1", name: "Admin", administrator: true };

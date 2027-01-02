@@ -332,6 +332,11 @@ export default function GalleryLayout() {
     }>();
   const { galleryId } = useLocalSearchParams<{ galleryId?: string }>();
   const galleryIdNumber = Number(galleryId);
+  const parseOptionalId = (value?: string) => {
+    if (!value) return undefined;
+    const parsed = Number(value);
+    return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : undefined;
+  };
 
   if (!Number.isSafeInteger(galleryIdNumber) || galleryIdNumber <= 0) {
     return <ActivityIndicator style={{ flex: 1 }} />;
@@ -354,22 +359,18 @@ export default function GalleryLayout() {
                         >
                           <DirectoryStoreProvider
                             directoryId={
-                              directoryId
-                                ? directoryId === "index"
-                                  ? directoryId
-                                  : Number(directoryId)
-                                : undefined
+                              directoryId === "index"
+                                ? directoryId
+                                : parseOptionalId(directoryId)
                             }
                             order={order}
                           >
                             <FaceNameStoreProvider
-                              faceNameId={
-                                faceNameId ? Number(faceNameId) : undefined
-                              }
+                              faceNameId={parseOptionalId(faceNameId)}
                               order={order}
                             >
                               <PlaceStoreProvider
-                                placeId={placeId ? Number(placeId) : undefined}
+                                placeId={parseOptionalId(placeId)}
                                 order={order}
                               >
                                 <SearchStoreProvider
