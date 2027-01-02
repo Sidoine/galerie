@@ -1,6 +1,6 @@
 import { Drawer } from "expo-router/drawer";
 import { DirectoriesStoreProvider } from "@/stores/directories";
-import { useGlobalSearchParams } from "expo-router";
+import { useGlobalSearchParams, useLocalSearchParams } from "expo-router";
 import { MembersStoreProvider, useMembersStore } from "@/stores/members";
 import { MeStoreProvider } from "@/stores/me";
 import { DirectoryVisibilitiesStoreProvider } from "@/stores/directory-visibilities";
@@ -322,29 +322,34 @@ const GalleryLayoutContent = observer(function LayoutContent() {
 });
 
 export default function GalleryLayout() {
-  const { galleryId, directoryId, order, faceNameId, placeId, query } =
+  const { directoryId, order, faceNameId, placeId, query } =
     useGlobalSearchParams<{
-      galleryId: string;
       directoryId?: string;
       faceNameId?: string;
       placeId?: string;
       order: "date-asc" | "date-desc";
       query?: string;
     }>();
+  const { galleryId } = useLocalSearchParams<{ galleryId?: string }>();
+  const galleryIdNumber = Number(galleryId);
+
+  if (!Number.isSafeInteger(galleryIdNumber) || galleryIdNumber <= 0) {
+    return <ActivityIndicator style={{ flex: 1 }} />;
+  }
 
   return (
     <MeStoreProvider>
       <UsersStoreProvider>
-        <PhotosStoreProvider galleryId={Number(galleryId)}>
-          <DirectoriesStoreProvider galleryId={Number(galleryId)}>
-            <DirectoryVisibilitiesStoreProvider galleryId={Number(galleryId)}>
-              <FaceNamesStoreProvider galleryId={Number(galleryId)}>
+        <PhotosStoreProvider galleryId={galleryIdNumber}>
+          <DirectoriesStoreProvider galleryId={galleryIdNumber}>
+            <DirectoryVisibilitiesStoreProvider galleryId={galleryIdNumber}>
+              <FaceNamesStoreProvider galleryId={galleryIdNumber}>
                 <FaceNamesListStoreProvider>
-                  <PlacesStoreProvider galleryId={Number(galleryId)}>
+                  <PlacesStoreProvider galleryId={galleryIdNumber}>
                     <MembersStoreProvider>
                       <SelectedPhotosStoreProvider>
                         <GalleryStoreProvider
-                          galleryId={Number(galleryId)}
+                          galleryId={galleryIdNumber}
                           order={order}
                         >
                           <DirectoryStoreProvider
@@ -368,16 +373,16 @@ export default function GalleryLayout() {
                                 order={order}
                               >
                                 <SearchStoreProvider
-                                  galleryId={Number(galleryId)}
+                                  galleryId={galleryIdNumber}
                                   query={query}
                                   order={order}
                                 >
                                   <FavoritesStoreProvider
                                     order={order}
-                                    galleryId={Number(galleryId)}
+                                    galleryId={galleryIdNumber}
                                   >
                                     <CollectionsListStoreProvider
-                                      galleryId={Number(galleryId)}
+                                      galleryId={galleryIdNumber}
                                     >
                                       <GalleryLayoutContent />
                                     </CollectionsListStoreProvider>

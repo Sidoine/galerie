@@ -9,6 +9,22 @@ function createDeferred() {
   return { promise, resolve };
 }
 
+test("opens the selected gallery from the gallery chooser", async ({ page }) => {
+  const firstGallery = { id: 1, name: "Première galerie", rootDirectoryId: 10, numberOfPhotos: 0, coverPhotoId: null };
+  const selectedGallery = { id: 2, name: "Galerie choisie", rootDirectoryId: 20, numberOfPhotos: 0, coverPhotoId: null };
+  await registerApiMocks(page, {
+    galleryId: selectedGallery.id,
+    user: { id: "member-1", name: "Membre", administrator: false },
+    galleries: [firstGallery, selectedGallery],
+    gallery: selectedGallery,
+  });
+
+  await page.goto("/gallery/choose");
+  await page.getByText(selectedGallery.name, { exact: true }).click();
+  await expect(page).toHaveURL(/\/gallery\/2(?:\?.*)?$/);
+  await expect(page.getByRole("link", { name: selectedGallery.name })).toBeVisible();
+});
+
 test("saves the automatic tagging setting for one gallery", async ({ page }) => {
   const galleryId = 2;
   const user = { id: "admin-1", name: "Admin", administrator: true };

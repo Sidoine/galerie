@@ -19,10 +19,7 @@ function GalleryItem({
 }) {
   const router = useRouter();
   const handleClick = useCallback(() => {
-    router.navigate({
-      pathname: `/(app)/gallery/[galleryId]`,
-      params: { galleryId },
-    });
+    router.navigate(`/gallery/${galleryId}`);
   }, [galleryId, router]);
   return (
     <TouchableOpacity style={styles.galleryButton} onPress={handleClick}>
@@ -51,10 +48,7 @@ const GalleriesScreen = observer(function GalleryChooser() {
       galleryId !== String(memberships[0].id)
     ) {
       const targetGalleryId = memberships[0].id;
-      router.navigate({
-        pathname: `/(app)/gallery/[galleryId]`,
-        params: { galleryId: targetGalleryId },
-      });
+      router.navigate(`/gallery/${targetGalleryId}`);
     }
   }, [galleryId, memberships, router]);
 
