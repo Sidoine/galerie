@@ -1,4 +1,5 @@
-import { SingletonLoader, useApiClient } from "folke-service-helpers";
+import { useApiClient } from "folke-service-helpers";
+import { MapLoader } from "./map-loader";
 import { computed, action, makeObservable, observable, observableRef } from "mobx";
 import { User, UserPatch, GalleryMember } from "../services/views";
 import { UserController } from "../services/user";
@@ -9,7 +10,7 @@ export class UsersStore {
   loadingMemberships = false;
 
   constructor(
-    public usersLoader: SingletonLoader<User[]>,
+    public usersLoader: MapLoader<User[], []>,
     private userService: UserController
   ) {
     makeObservable(this, {
@@ -44,7 +45,7 @@ export function UsersStoreProvider({
   const store = useMemo(() => {
     const userService = new UserController(apiClient);
     return new UsersStore(
-      new SingletonLoader(() => userService.getAll()),
+      new MapLoader(() => userService.getAll()),
       userService
     );
   }, [apiClient]);

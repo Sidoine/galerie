@@ -56,6 +56,24 @@ test("keeps the selected gallery visible after a full page reload", async ({ pag
   expect(pageErrors).toEqual([]);
 });
 
+test("opens global settings without a blank page", async ({ page }) => {
+  const gallery = { id: 2, name: "Galerie paramètres", rootDirectoryId: 20, numberOfPhotos: 0, coverPhotoId: null };
+  await registerApiMocks(page, {
+    galleryId: gallery.id,
+    user: { id: "admin-1", name: "Administrateur", administrator: true },
+    galleries: [gallery],
+    gallery,
+  });
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+
+  await page.goto(`/gallery/${gallery.id}`);
+  await page.getByRole("tab", { name: "Paramètres globaux" }).click();
+  await expect(page).toHaveURL(/\/settings(?:\/)?$/);
+  await expect(page.getByText("Utilisateurs", { exact: true }).first()).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});
+
 test("does not mount a protected gallery while authentication is loading", async ({ page }) => {
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
